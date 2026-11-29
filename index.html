@@ -164,7 +164,7 @@
   .mini .mi{width:42px;height:42px;border-radius:50%;box-shadow:0 0 14px rgba(139,92,255,0.45);object-fit:cover;background:var(--neutral)}
   .mini .coin-icon-fallback{width:42px;height:42px;font-size:16px;box-shadow:0 0 14px rgba(139,92,255,0.45)}
   .mini .mt{font-size:12px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .mini .mp{font-size:11px;font-weight:800}
+  .mini .mp{font-size:11px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mini .mp.up{color:var(--green)} .mini .mp.down{color:var(--red)}
 
   /* THEME v2: black-violet / light, vivid */
@@ -682,18 +682,10 @@
         el.innerHTML = '<div class="empty-state">Данных пока нет</div>';
         return;
       }
-      const renderRow = (c) => `
-        <div class="feed-item" onclick="openCoinDetail('${c.symbol}')">
-          <div class="top-row">
-            <span class="symbol">${c.symbol}</span>
-            <span style="color:${c.price_change_24h_pct >= 0 ? '#4ade80' : '#f87171'}; font-weight:600;">${c.price_change_24h_pct >= 0 ? '+' : ''}${c.price_change_24h_pct.toFixed(2)}%</span>
-          </div>
-          <div class="detail" style="color: var(--text-dim);">$${c.price}</div>
-          <div class="sector-badge" id="sector-topmover-${c.symbol}" style="display:none;"></div>
-        </div>`;
+      const renderRow = (c) => miniCard(c.symbol, c.price_change_24h_pct >= 0 ? 'up' : 'down', (c.price_change_24h_pct >= 0 ? '+' : '') + c.price_change_24h_pct.toFixed(1) + '%', false);
       el.innerHTML = `
-        ${gainers.length ? '<div style="padding:8px 4px; font-size:13px; color:var(--text-dim); font-weight:600;">Растут</div>' + gainers.map(renderRow).join("") : ""}
-        ${losers.length ? '<div style="padding:8px 4px; font-size:13px; color:var(--text-dim); font-weight:600;">Падают</div>' + losers.map(renderRow).join("") : ""}
+        ${gainers.length ? '<div style="padding:8px 4px; font-size:13px; color:var(--text-dim); font-weight:600;">Растут</div>' + g4(gainers.map(renderRow).join("")) : ""}
+        ${losers.length ? '<div style="padding:8px 4px; font-size:13px; color:var(--text-dim); font-weight:600;">Падают</div>' + g4(losers.map(renderRow).join("")) : ""}
       `;
       [...gainers, ...losers].forEach(c => loadSectorBadgeById(c.symbol, `sector-topmover-${c.symbol}`));
     } catch (e) {
@@ -739,15 +731,7 @@
         el.innerHTML = '<div class="empty-state">Недостаточно данных пока</div>';
         return;
       }
-      el.innerHTML = rows.map((r, idx) => `
-        <div class="feed-item" onclick="openCoinDetail('${r.symbol}')">
-          <div class="top-row">
-            <span class="symbol">#${idx + 1} ${r.symbol}</span>
-            <span style="color:${r.win_rate_pct >= 70 ? '#4ade80' : '#f87171'}; font-weight:600;">${r.win_rate_pct}%</span>
-          </div>
-          <div class="detail" style="color: var(--text-dim);">Сделок: ${r.trades} · Профит: <span style="color:${r.avg_profit_pct >= 0 ? '#4ade80' : '#f87171'};">${r.avg_profit_pct}%</span></div>
-        </div>
-      `).join("");
+      el.innerHTML = g4(rows.map(r => miniCard(r.symbol, r.win_rate_pct >= 70 ? 'up' : 'down', r.win_rate_pct + '%', false)).join(""));
     } catch (e) {
       el.innerHTML = '<div class="empty-state">Не удалось загрузить</div>';
     }
@@ -1024,21 +1008,7 @@
         container.innerHTML = '<div class="empty-state">Активных сигналов пока нет</div>';
         return;
       }
-      container.innerHTML = coins.map(c => `
-        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px; background:rgba(255,255,255,0.05); border-radius:10px; margin-bottom:8px; cursor:pointer;" onclick="closeScreen('allSignalsScreen'); openCoinDetail('${c.symbol}')">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <img class="coin-icon" src="${coinIconUrl(c.symbol)}" style="width:32px;height:32px;border-radius:50%;" onerror="iconFallback(this, '${c.symbol.replace('USDT','')}')">
-            <div>
-              <div style="font-weight:600;">${c.symbol}</div>
-              <div style="font-size:12px; color:var(--text-dim);">${c.signal_count || 0} сигналов</div>
-            </div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-weight:600;">$${c.price ?? '—'}</div>
-            <div class="signal-badge ${c.direction === 'up' ? 'up' : 'down'}" style="font-size:11px;"><i class="ti ti-arrow-${c.direction === 'up' ? 'up' : 'down'}"></i></div>
-          </div>
-        </div>
-      `).join("");
+      container.innerHTML = g4(coins.map(c => miniCard(c.symbol, c.direction === 'up' ? 'up' : 'down', (c.direction === 'up' ? '▲ ' : '▼ ') + (c.signal_count || 0) + ' сигн.', false).replace('onclick="', 'onclick="closeScreen(\'allSignalsScreen\'); ')).join(""));
     } catch (e) {
       container.innerHTML = '<div class="empty-state">Не удалось загрузить</div>';
     }
@@ -1213,15 +1183,7 @@
         el.innerHTML = '<div class="empty-state">Новых листингов пока не было</div>';
         return;
       }
-      el.innerHTML = data.coins.map(c => `
-        <div class="feed-item" onclick="openCoinDetail('${c.symbol}');">
-          <div class="top-row">
-            <span class="symbol">${c.symbol}</span>
-            <span class="time">$${c.price ?? '—'}</span>
-          </div>
-          <div class="sector-badge" id="sector-newlist-${c.symbol}" style="display:none;"></div>
-        </div>
-      `).join("");
+      el.innerHTML = g4(data.coins.map(c => miniCard(c.symbol, 'n', '$' + (c.price ?? '—'), false)).join(""));
       data.coins.forEach(c => loadSectorBadgeById(c.symbol, `sector-newlist-${c.symbol}`));
     } catch (e) {
       document.getElementById("newListingsList").innerHTML = '<div class="empty-state">Не удалось загрузить</div>';
@@ -1595,6 +1557,7 @@
       <div class="mp ${dir}">${txt}</div></div>`;
   }
 
+  const g4 = h => '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;">' + h + '</div>';
   function renderCoins(coins) {
     const grid = document.getElementById("coinsGrid");
     if (!coins || coins.length === 0) { loadTopMovers(); return; }
