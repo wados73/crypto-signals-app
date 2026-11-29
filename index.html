@@ -813,16 +813,12 @@
         return;
       }
       const ab = (lab, ex, pr) => `<div style="flex:1;min-width:0;background:var(--bg);border-radius:12px;padding:8px 10px;"><div style="font-size:11px;font-weight:700;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lab} · ${ex}</div><div style="font-size:14px;font-weight:800;">$${formatPrice(pr)}</div></div>`;
-      el.innerHTML = _arbitrageCache.map((e, idx) => `
-        <div class="card" style="margin-bottom:10px;" onclick="openArbitrageDetail(${idx})">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <span style="font-size:17px;font-weight:800;" onclick="event.stopPropagation(); openCoinDetail('${e.symbol}')">${e.symbol.replace('USDT','')} ${arbDot(e)}</span>
-            <span style="font-size:16px;font-weight:800;color:var(--green);background:rgba(46,229,157,0.16);padding:3px 12px;border-radius:12px;">+${e.diff_pct}%</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">${ab('Купить', e.exchange_low, e.price_low)}<i class="ti ti-arrow-right" style="color:var(--accent);font-size:20px;"></i>${ab('Продать', e.exchange_high, e.price_high)}</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;"><span style="font-size:12px;font-weight:600;color:var(--text-dim);">${timeAgo(e.created_at)}</span><span class="sector-badge" id="sector-arb-${idx}" style="display:none;margin:0;"></span></div>
-        </div>
-      `).join("");
+      el.innerHTML = '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;">' + _arbitrageCache.map((e, idx) => `
+        <div class="card mini" onclick="openArbitrageDetail(${idx})">
+          <img class="mi" src="${coinIconUrl(e.symbol)}" onerror="iconFallback(this, '${e.symbol.replace('USDT','')}')">
+          <div class="mt">${e.symbol.replace('USDT','')} ${arbDot(e)}</div>
+          <div class="mp up">+${e.diff_pct}%</div>
+        </div>`).join("") + '</div>';
       _arbitrageCache.forEach((e, idx) => loadSectorBadgeById(e.symbol, `sector-arb-${idx}`));
     } catch (err) {
       document.getElementById("arbitrageList").innerHTML = '<div class="empty-state">Не удалось загрузить</div>';
