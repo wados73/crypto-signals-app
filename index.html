@@ -352,7 +352,7 @@
       <button class="back-btn" onclick="closeScreen('statsScreen')"><i class="ti ti-arrow-left"></i></button>
       <div class="detail-title">Статистика сигналов</div>
     </div>
-    <div id="signalStatsSummary" style="display:none; margin:12px 16px; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,0.05); font-size:13px;"></div>
+    <div id="signalStatsSummary" style="display:none; margin:12px 0; padding:16px 18px; border-radius:22px; background:linear-gradient(135deg,#6D3DF5,#9B5CFF); color:#fff; font-size:13px; font-weight:600; box-shadow:0 10px 24px rgba(139,92,255,0.35);"></div>
     <div id="statsList"><div class="empty-state">Загрузка...</div></div>
   </div>
 
@@ -383,7 +383,7 @@
       <button class="back-btn" onclick="closeScreen('catalystScreen')"><i class="ti ti-arrow-left"></i></button>
       <div class="detail-title"><i class="ti ti-target-arrow" style="margin-right:6px;"></i>Монитор катализаторов</div>
     </div>
-    <div id="catalystStats" style="margin:12px 16px; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,0.05); font-size:13px;"></div>
+    <div id="catalystStats" style="margin:12px 0; padding:16px 18px; border-radius:22px; background:linear-gradient(135deg,#6D3DF5,#9B5CFF); color:#fff; font-size:13px; font-weight:600; box-shadow:0 10px 24px rgba(139,92,255,0.35);"></div>
     <div class="timeframe-toggle" id="catalystFilterToggle">
       <button data-filter="all" class="selected" onclick="setCatalystFilter('all', this)">Все</button>
       <button data-filter="pending" onclick="setCatalystFilter('pending', this)">В ожидании</button>
@@ -414,13 +414,13 @@
       <button class="back-btn" onclick="closeScreen('arbitrageScreen')"><i class="ti ti-arrow-left"></i></button>
       <div class="detail-title"><i class="ti ti-arrows-exchange" style="margin-right:6px;"></i>Арбитраж</div>
     </div>
-    <div style="display:flex; gap:8px; margin:12px 16px 4px;">
-      <button id="arb-tab-crypto" onclick="switchArbitrageTab('crypto')" style="flex:1; padding:8px; border-radius:10px; border:none; background:var(--accent, #6c5ce7); color:#fff; font-size:13px; font-weight:600;">Крипто</button>
-      <button id="arb-tab-stablecoin" onclick="switchArbitrageTab('stablecoin')" style="flex:1; padding:8px; border-radius:10px; border:none; background:rgba(255,255,255,0.08); color:var(--text-dim); font-size:13px; font-weight:600;">Стейблы</button>
-      <button id="arb-tab-top10" onclick="switchArbitrageTab('top10')" style="flex:1; padding:8px; border-radius:10px; border:none; background:rgba(255,255,255,0.08); color:var(--text-dim); font-size:13px; font-weight:600;">Топ 10</button>
-      <button id="arb-tab-top100" onclick="switchArbitrageTab('top100')" style="flex:1; padding:8px; border-radius:10px; border:none; background:rgba(255,255,255,0.08); color:var(--text-dim); font-size:13px; font-weight:600;">Топ 100</button>
+    <div style="display:flex; gap:8px; margin:12px 0 4px;">
+      <button id="arb-tab-crypto" onclick="switchArbitrageTab('crypto')" style="flex:1; padding:11px 4px; border-radius:14px; border:none; background:var(--accent, #6c5ce7); color:#fff; font-size:13px; font-weight:600;">Крипто</button>
+      <button id="arb-tab-stablecoin" onclick="switchArbitrageTab('stablecoin')" style="flex:1; padding:11px 4px; border-radius:14px; border:none; background:var(--card-bg); color:var(--text-dim); font-size:13px; font-weight:800; box-shadow:var(--shadow);">Стейблы</button>
+      <button id="arb-tab-top10" onclick="switchArbitrageTab('top10')" style="flex:1; padding:11px 4px; border-radius:14px; border:none; background:var(--card-bg); color:var(--text-dim); font-size:13px; font-weight:800; box-shadow:var(--shadow);">Топ 10</button>
+      <button id="arb-tab-top100" onclick="switchArbitrageTab('top100')" style="flex:1; padding:11px 4px; border-radius:14px; border:none; background:var(--card-bg); color:var(--text-dim); font-size:13px; font-weight:800; box-shadow:var(--shadow);">Топ 100</button>
     </div>
-    <div id="paperStatsBox" style="display:none; margin:12px 16px; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,0.05); font-size:13px;"></div>
+    <div id="paperStatsBox" style="display:none; margin:12px 0; padding:16px 18px; border-radius:22px; background:linear-gradient(135deg,#6D3DF5,#9B5CFF); color:#fff; font-size:13px; font-weight:600; box-shadow:0 10px 24px rgba(139,92,255,0.35);"></div>
     <div id="arbitrageList"><div class="empty-state">Загрузка...</div></div>
   </div>
 
@@ -707,8 +707,8 @@
     const stableTab = document.getElementById("arb-tab-stablecoin");
     const top10Tab = document.getElementById("arb-tab-top10");
     const top100Tab = document.getElementById("arb-tab-top100");
-    const activeStyle = "flex:1; padding:8px; border-radius:10px; border:none; background:var(--accent, #6c5ce7); color:#fff; font-size:13px; font-weight:600;";
-    const inactiveStyle = "flex:1; padding:8px; border-radius:10px; border:none; background:rgba(255,255,255,0.08); color:var(--text-dim); font-size:13px; font-weight:600;";
+    const activeStyle = "flex:1; padding:11px 4px; border-radius:14px; border:none; background:var(--accent, #6c5ce7); color:#fff; font-size:13px; font-weight:600;";
+    const inactiveStyle = "flex:1; padding:11px 4px; border-radius:14px; border:none; background:var(--card-bg); color:var(--text-dim); font-size:13px; font-weight:800; box-shadow:var(--shadow);";
     cryptoTab.style.cssText = assetType === "crypto" ? activeStyle : inactiveStyle;
     stableTab.style.cssText = assetType === "stablecoin" ? activeStyle : inactiveStyle;
     top10Tab.style.cssText = assetType === "top10" ? activeStyle : inactiveStyle;
@@ -763,10 +763,10 @@
         box.innerHTML = `<div style="opacity:0.7;">📝 Paper-trading: пока ${d.pending_count} сделок в ожидании, статистика появится после первых результатов</div>`;
         return;
       }
-      const profitColor = d.avg_profit_pct >= 0 ? "#4ade80" : "#f87171";
+      const profitColor = d.avg_profit_pct >= 0 ? "#B6FFDD" : "#FFC2CC";
       box.style.display = "block";
       box.innerHTML = `
-        <div style="font-weight:600; margin-bottom:6px;">📝 Paper-trading статистика</div>
+        <div style="font-weight:600; margin-bottom:6px;">Paper-trading статистика</div>
         <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
           <span style="opacity:0.7;">Winrate</span><span>${d.win_rate_pct}% (${d.wins}/${d.total_resolved})</span>
         </div>
@@ -785,7 +785,7 @@
           if (cov.available) {
             box.innerHTML += `
               <div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.1);">
-                <div style="font-weight:600; margin-bottom:6px;">🔍 Охват сканирования</div>
+                <div style="font-weight:600; margin-bottom:6px;">Охват сканирования</div>
                 <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
                   <span style="opacity:0.7;">Ядро (каждый цикл)</span><span>${cov.core_count} монет</span>
                 </div>
@@ -812,19 +812,15 @@
         el.innerHTML = '<div class="empty-state">Разницы в ценах пока не найдено</div>';
         return;
       }
+      const ab = (lab, ex, pr) => `<div style="flex:1;min-width:0;background:var(--bg);border-radius:12px;padding:8px 10px;"><div style="font-size:11px;font-weight:700;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lab} · ${ex}</div><div style="font-size:14px;font-weight:800;">$${formatPrice(pr)}</div></div>`;
       el.innerHTML = _arbitrageCache.map((e, idx) => `
-        <div class="feed-item" onclick="openArbitrageDetail(${idx})">
-          <div class="top-row">
-            <span class="symbol" onclick="event.stopPropagation(); openCoinDetail('${e.symbol}')">${e.symbol} · ${e.diff_pct}% ${arbDot(e)}</span>
-            <span class="time">${timeAgo(e.created_at)}</span>
+        <div class="card" style="margin-bottom:10px;" onclick="openArbitrageDetail(${idx})">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-size:17px;font-weight:800;" onclick="event.stopPropagation(); openCoinDetail('${e.symbol}')">${e.symbol.replace('USDT','')} ${arbDot(e)}</span>
+            <span style="font-size:16px;font-weight:800;color:var(--green);background:rgba(46,229,157,0.16);padding:3px 12px;border-radius:12px;">+${e.diff_pct}%</span>
           </div>
-          <div class="detail" style="color: var(--text-dim); display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-            <img src="https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${exchangeInfo(e.exchange_low).domain}&size=64" style="width:14px;height:14px;border-radius:50%;" onerror="this.style.display='none'">${e.exchange_low} $${formatPrice(e.price_low)}
-          </div>
-          <div class="detail" style="color: var(--text-dim); display:flex; align-items:center; gap:6px;">
-            <img src="https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${exchangeInfo(e.exchange_high).domain}&size=64" style="width:14px;height:14px;border-radius:50%;" onerror="this.style.display='none'">${e.exchange_high} $${formatPrice(e.price_high)}
-          </div>
-          <div class="sector-badge" id="sector-arb-${idx}" style="display:none;"></div>
+          <div style="display:flex;align-items:center;gap:8px;">${ab('Купить', e.exchange_low, e.price_low)}<i class="ti ti-arrow-right" style="color:var(--accent);font-size:20px;"></i>${ab('Продать', e.exchange_high, e.price_high)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;"><span style="font-size:12px;font-weight:600;color:var(--text-dim);">${timeAgo(e.created_at)}</span><span class="sector-badge" id="sector-arb-${idx}" style="display:none;margin:0;"></span></div>
         </div>
       `).join("");
       _arbitrageCache.forEach((e, idx) => loadSectorBadgeById(e.symbol, `sector-arb-${idx}`));
