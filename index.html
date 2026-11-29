@@ -207,17 +207,40 @@
   .nav-grid .quick-nav-btn{padding:14px 6px;font-size:12px;border-radius:18px}
   .nav-grid .quick-nav-btn .icon-badge{width:40px;height:40px;font-size:20px;margin-bottom:8px;border-radius:13px}
   .nav-grid .quick-nav-btn .count{font-size:11px;margin-top:4px}
+
+  .hero-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .hero-sub{font-size:13px;font-weight:600;color:var(--text-dim)}
+  .hero-title{font-size:24px;white-space:nowrap;font-weight:800;letter-spacing:-0.6px}
+  .hero-btns{display:flex;gap:8px;position:relative}
+  .hero-btns .icon-btn{width:44px;height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(139,92,255,0.45)}
+  .menu-pop{display:none;position:absolute;right:0;top:54px;background:var(--card-bg);border:1px solid var(--neutral);border-radius:18px;padding:8px;min-width:210px;box-shadow:0 14px 34px rgba(0,0,0,0.35);z-index:50}
+  .menu-pop.open{display:block}
+  .menu-pop button{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;color:var(--text);font-family:inherit;font-size:15px;font-weight:700;padding:12px;border-radius:12px;text-align:left}
+  .menu-pop button i{font-size:20px;color:var(--accent)}
+  .top-bar{margin-bottom:14px}
+  .search-bar{padding:14px 18px;font-size:15px;border:1px solid var(--neutral);box-shadow:none}
+  .regime-strip{flex-direction:column;align-items:stretch !important;justify-content:flex-start !important;gap:8px;margin:0 0 18px !important;padding:18px !important}
+  .rs-label{font-size:13px;font-weight:600;opacity:.9}
+  .regime-strip .rs-main{font-size:30px !important;letter-spacing:-0.6px;font-weight:800;line-height:1.1}
+  .rs-bar{height:8px;border-radius:4px;background:rgba(255,255,255,0.3);display:none}
+  .rs-bar>div{height:100%;border-radius:4px;background:#fff}
+  .regime-strip .rs-sub{font-size:13px;font-weight:600;opacity:.95}
 </style>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
+  <div class="hero-row"><div><div class="hero-sub">Сегодня</div><div class="hero-title">Сигналы рынка</div></div><div class="hero-btns">
+    <button class="icon-btn" onclick="toggleMenu(event)" aria-label="Меню"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="menu-pop" id="menuPop">
+      <button onclick="closeMenu();openStats()"><i class="ti ti-chart-bar"></i>Статистика</button>
+      <button onclick="closeMenu();openMyBot()"><i class="ti ti-robot"></i>Мой бот</button>
+      <button onclick="closeMenu();openSettings()"><i class="ti ti-settings"></i>Настройки</button>
+    </div>
+  </div></div>
   <div class="top-bar">
     <input class="search-bar" type="text" placeholder="Поиск монеты..." id="searchInput">
-    <button class="icon-btn" onclick="openStats()"><i class="ti ti-chart-bar"></i></button>
-    <button class="icon-btn" onclick="openMyBot()"><i class="ti ti-robot"></i></button>
-    <button class="icon-btn" onclick="openSettings()"><i class="ti ti-settings"></i></button>
   </div>
-  <div class="regime-strip" id="regimeStrip" onclick="showRegimeInfo()"><div class="rs-main" id="regimeMain"></div><div class="rs-sub" id="regimeSub"></div></div>
+  <div class="regime-strip" id="regimeStrip" onclick="showRegimeInfo()"><div class="rs-label">Настроение рынка</div><div class="rs-main" id="regimeMain"></div><div class="rs-bar" id="regimeBar"><div id="regimeBarFill"></div></div><div class="rs-sub" id="regimeSub"></div></div>
   <div class="sec-title">Сильные сигналы</div>
   <div class="grid" id="coinsGrid">
     <div class="empty-state">Загрузка сигналов...</div>
@@ -2337,7 +2360,9 @@
         const C = {up: "bull", down: "bear", choppy: "sideways", quiet: "sideways", mixed: "sideways"};
         el.className = "regime-strip " + (C[d.regime] || "sideways");
         el.style.display = "flex";
-        document.getElementById("regimeMain").textContent = "Рынок: " + (L[d.regime] || d.regime);
+        document.getElementById("regimeMain").textContent = (L[d.regime] || d.regime);
+        document.getElementById("regimeBar").style.display = "block";
+        document.getElementById("regimeBarFill").style.width = d.above_sma50_pct + "%";
         document.getElementById("regimeSub").textContent = d.above_sma50_pct + "% монет в плюсе · 7д " + f(d.median_7d_pct);
         return;
       }
@@ -2348,7 +2373,8 @@
       const L2 = {bull: "Рост", bear: "Падение", sideways: "Боковик"};
       el.className = "regime-strip " + o.regime;
       el.style.display = "flex";
-      document.getElementById("regimeMain").textContent = "Рынок: " + (L2[o.regime] || o.regime);
+      document.getElementById("regimeMain").textContent = (L2[o.regime] || o.regime);
+      document.getElementById("regimeBar").style.display = "none";
       document.getElementById("regimeSub").textContent = "BTC 7д " + f(o.change_7d_pct) + " · 30д " + f(o.change_30d_pct);
     } catch (e) {}
   }
@@ -2364,6 +2390,9 @@
     }
     try { Telegram.WebApp.showAlert(t); } catch (e) { alert(t); }
   }
+  function toggleMenu(e){e.stopPropagation();document.getElementById("menuPop").classList.toggle("open");}
+  function closeMenu(){var m=document.getElementById("menuPop");if(m)m.classList.remove("open");}
+  document.addEventListener("click",closeMenu);
   loadMarketRegime();
   setInterval(loadMarketRegime, 600000);
 </script>
