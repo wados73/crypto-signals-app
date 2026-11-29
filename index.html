@@ -158,6 +158,16 @@
   .regime-strip .rs-main{font-weight:600}
   .regime-strip .rs-sub{font-size:12px;opacity:.7}
 
+  /* MINI CARDS 4 per row */
+  #coinsGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .mini{padding:10px 2px 8px !important;border-radius:16px !important;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;cursor:pointer;border:1px solid var(--neutral)}
+  .mini.gold{border-color:#FFC24B;box-shadow:0 0 16px rgba(255,194,75,0.45) !important}
+  .mini .mi{width:42px;height:42px;border-radius:50%;box-shadow:0 0 14px rgba(139,92,255,0.45);object-fit:cover;background:var(--neutral)}
+  .mini .coin-icon-fallback{width:42px;height:42px;font-size:16px;box-shadow:0 0 14px rgba(139,92,255,0.45)}
+  .mini .mt{font-size:12px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mini .mp{font-size:11px;font-weight:800}
+  .mini .mp.up{color:var(--green)} .mini .mp.down{color:var(--red)}
+
   /* THEME v2: black-violet / light, vivid */
   :root { --bg:#0D0A1A; --card-bg:#1A1530; --text:#F4F1FF; --text-dim:#A89FC9; --green:#2EE59D; --red:#FF5C7A; --neutral:#2A2347; --accent:#8B5CFF; --shadow:0 0 0 1px #2A2347; }
   body.light { --bg:#F2F4FA; --card-bg:#FFFFFF; --text:#10142A; --text-dim:#5B6486; --green:#12B76A; --red:#F04438; --neutral:#E3E7F3; --accent:#3B5BFF; --shadow:0 4px 14px rgba(16,20,42,0.07); }
@@ -1562,7 +1572,7 @@
 
   async function loadActiveSignals() {
     try {
-      const resp = await fetch(`${API_BASE}/api/coins/active-signals?limit=2&telegram_id=${TELEGRAM_ID}`);
+      const resp = await fetch(`${API_BASE}/api/coins/active-signals?limit=12&telegram_id=${TELEGRAM_ID}`);
       const data = await resp.json();
       renderCoins(data.coins);
     } catch (e) {
@@ -1575,22 +1585,9 @@
       const resp = await fetch(`${API_BASE}/api/coins/top-movers`);
       const data = await resp.json();
       const grid = document.getElementById("coinsGrid");
-      const gainersHtml = (data.gainers || []).map(c => `
-        <div class="card up" onclick="openCoinDetail('${c.symbol}')">
-          <div class="ticker-row"><div class="ticker-left">
-            <img class="coin-icon" src="${coinIconUrl(c.symbol)}" onerror="iconFallback(this, '${c.symbol.replace('USDT','')}')">
-            <span class="ticker">${c.symbol}</span></div></div>
-          <div class="price">$${c.price ?? '—'}</div>
-          <div class="signal-badge up"><i class="ti ti-arrow-up"></i>${c.price_change_24h_pct != null ? c.price_change_24h_pct.toFixed(1) + '%' : ''} за 24ч</div>
-        </div>`).join("");
-      const losersHtml = (data.losers || []).map(c => `
-        <div class="card down" onclick="openCoinDetail('${c.symbol}')">
-          <div class="ticker-row"><div class="ticker-left">
-            <img class="coin-icon" src="${coinIconUrl(c.symbol)}" onerror="iconFallback(this, '${c.symbol.replace('USDT','')}')">
-            <span class="ticker">${c.symbol}</span></div></div>
-          <div class="price">$${c.price ?? '—'}</div>
-          <div class="signal-badge down"><i class="ti ti-arrow-down"></i>${c.price_change_24h_pct != null ? c.price_change_24h_pct.toFixed(1) + '%' : ''} за 24ч</div>
-        </div>`).join("");
+      const pc = c => (c.price_change_24h_pct != null ? (c.price_change_24h_pct > 0 ? '+' : '') + c.price_change_24h_pct.toFixed(1) + '%' : '');
+      const gainersHtml = (data.gainers || []).map(c => miniCard(c.symbol, 'up', pc(c), false)).join("");
+      const losersHtml = (data.losers || []).map(c => miniCard(c.symbol, 'down', pc(c), false)).join("");
       grid.innerHTML = `
         <div style="grid-column: 1 / -1; text-align:center; color: var(--text-dim); font-size:13px; padding: 10px 0;">Активных сигналов сейчас нет — топ движений за 24ч</div>
         ${gainersHtml}${losersHtml}`;
@@ -1599,29 +1596,20 @@
     }
   }
 
+  function miniCard(sym, dir, txt, gold) {
+    const t = sym.replace('USDT','');
+    return `<div class="card mini ${gold ? 'gold' : ''}" onclick="openCoinDetail('${sym}')">
+      <img class="mi" src="${coinIconUrl(sym)}" onerror="iconFallback(this, '${t}')">
+      <div class="mt">${t}</div>
+      <div class="mp ${dir}">${txt}</div></div>`;
+  }
+
   function renderCoins(coins) {
     const grid = document.getElementById("coinsGrid");
     if (!coins || coins.length === 0) { loadTopMovers(); return; }
     const watchlist = (currentUser && currentUser.watchlist) || [];
     const sorted = [...coins].sort((a, b) => (watchlist.includes(b.symbol)?1:0) - (watchlist.includes(a.symbol)?1:0));
-    grid.innerHTML = sorted.map(coin => `
-      <div class="card ${coin.direction}" onclick="openCoinDetail('${coin.symbol}')">
-        <div class="ticker-row">
-          <div class="ticker-left">
-            <img class="coin-icon" src="${coinIconUrl(coin.symbol)}" onerror="iconFallback(this, '${coin.symbol.replace('USDT','')}')">
-            <span class="ticker">${coin.symbol}</span>
-          </div>
-          ${watchlist.includes(coin.symbol) ? '<span style="color:#f5c518">★</span>' : ''}
-        </div>
-        <div class="price">${coin.price ? '$' + coin.price : '—'}</div>
-        <div class="sector-badge" id="sector-${coin.symbol}" style="display:none;"></div>
-        <div class="sparkline" id="spark-${coin.symbol}"></div>
-        <div class="signal-badge ${coin.direction}"><i class="ti ti-arrow-${coin.direction === 'up' ? 'up' : 'down'}"></i>${coin.direction === 'up' ? 'ВВЕРХ' : 'ВНИЗ'} · ${coin.signal_count} сигн.</div>
-        <div class="signal-time">${timeAgo(coin.triggered_at)}</div>
-      </div>
-    `).join("");
-    sorted.forEach(coin => loadSparkline(coin.symbol, coin.direction));
-    sorted.forEach(coin => loadSectorBadge(coin.symbol));
+    grid.innerHTML = sorted.map(c => miniCard(c.symbol, c.direction, (c.direction === 'up' ? '▲ ' : '▼ ') + c.signal_count + ' сигн.', watchlist.includes(c.symbol) || c.signal_count >= 4)).join("");
   }
 
   const SECTOR_LABELS = {
