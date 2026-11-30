@@ -788,12 +788,22 @@
 
   async function loadArbitrage() {
     try {
-      const resp = await fetch(`${API_BASE}/api/arbitrage/events?limit=30&asset_type=${_currentArbitrageTab}`);
+      const resp = await fetch(`${API_BASE}/api/arbitrage/events?limit=100&asset_type=${_currentArbitrageTab}`);
       const data = await resp.json();
-      _arbitrageCache = data.events || [];
+      const now = Date.now(), grp = {};
+      (data.events || []).forEach(e => {
+        const k = e.symbol + '|' + e.exchange_low + '|' + e.exchange_high;
+        const t = new Date(e.created_at).getTime();
+        const g = grp[k] || (grp[k] = {n: 0, t0: t, t1: t, e: e});
+        g.n++; if (t < g.t0) g.t0 = t; if (t >= g.t1) { g.t1 = t; g.e = e; }
+      });
+      _arbitrageCache = Object.values(grp)
+        .filter(g => g.e.transfer_ready !== false && g.e.verdict !== 'fake' && now - g.t1 < 3600000)
+        .map(g => Object.assign({}, g.e, {stuck: g.n >= 3 && g.t1 - g.t0 >= 3600000}))
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
       const el = document.getElementById("arbitrageList");
       if (_arbitrageCache.length === 0) {
-        el.innerHTML = '<div class="empty-state">Разницы в ценах пока не найдено</div>';
+        el.innerHTML = '<div class="empty-state">Проверенных спредов сейчас нет</div>';
         return;
       }
       const ab = (lab, ex, pr) => `<div style="flex:1;min-width:0;background:var(--bg);border-radius:12px;padding:8px 10px;"><div style="font-size:11px;font-weight:700;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lab} · ${ex}</div><div style="font-size:14px;font-weight:800;">$${formatPrice(pr)}</div></div>`;
@@ -1781,7 +1791,7 @@
   setTimeout(loadOutlookCount, 1500);
   function arbDot(e) {
     const bad = e.transfer_ready === false || e.verdict === 'fake';
-    const good = e.verdict === 'real' && e.transfer_ready === true;
+    const good = e.verdict === 'real' && e.transfer_ready === true && !e.stuck;
     const c = bad ? '#e74c3c' : good ? '#2ecc71' : 'var(--text-dim)';
     return `<span style="color:${c};">●</span>`;
   }
