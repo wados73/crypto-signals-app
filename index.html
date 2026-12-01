@@ -802,8 +802,11 @@
         .map(g => Object.assign({}, g.e, {stuck: g.n >= 3 && g.t1 - g.t0 >= 3600000}))
         .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
       const el = document.getElementById("arbitrageList");
+      const shown = new Set(_arbitrageCache.map(e => e.symbol + '|' + e.exchange_low + '|' + e.exchange_high));
+      const last = Object.values(grp).filter(g => g.e.verdict === 'real' && g.e.transfer_ready === true && !shown.has(g.e.symbol + '|' + g.e.exchange_low + '|' + g.e.exchange_high)).sort((a, b) => b.t1 - a.t1).slice(0, 6);
+      const lastHtml = last.length ? '<div class="sec-title" style="margin-top:16px;">Последние проверенные</div>' + last.map(g => `<div class="feed-item"><div class="top-row"><span class="symbol">${g.e.symbol.replace('USDT','')} · ${g.e.exchange_low} → ${g.e.exchange_high}</span><span style="color:var(--green);font-weight:800;">+${g.e.diff_pct}%</span></div><div class="detail">${timeAgo(g.e.created_at)}</div></div>`).join("") : '';
       if (_arbitrageCache.length === 0) {
-        el.innerHTML = '<div class="empty-state">Проверенных спредов сейчас нет</div>';
+        el.innerHTML = '<div class="empty-state">Проверенных спредов сейчас нет</div>' + lastHtml;
         return;
       }
       const ab = (lab, ex, pr) => `<div style="flex:1;min-width:0;background:var(--bg);border-radius:12px;padding:8px 10px;"><div style="font-size:11px;font-weight:700;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lab} · ${ex}</div><div style="font-size:14px;font-weight:800;">$${formatPrice(pr)}</div></div>`;
@@ -812,7 +815,7 @@
           <img class="mi" src="${coinIconUrl(e.symbol)}" onerror="iconFallback(this, '${e.symbol.replace('USDT','')}')">
           <div class="mt">${e.symbol.replace('USDT','')} ${arbDot(e)}</div>
           <div class="mp up">+${e.diff_pct}%</div>
-        </div>`).join("") + '</div>';
+        </div>`).join("") + '</div>' + lastHtml;
       _arbitrageCache.forEach((e, idx) => loadSectorBadgeById(e.symbol, `sector-arb-${idx}`));
     } catch (err) {
       document.getElementById("arbitrageList").innerHTML = '<div class="empty-state">Не удалось загрузить</div>';
