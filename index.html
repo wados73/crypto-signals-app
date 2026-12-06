@@ -251,6 +251,7 @@
   .cd-grid .quick-nav-btn.sel{outline:2px solid var(--accent)}
   .lk-web .icon-badge{background:#3B5BFF!important}.lk-x .icon-badge{background:#1d1d22!important}.lk-tg .icon-badge{background:#27A7E7!important}
   .lk-scan .icon-badge{background:#FF8A1F!important}.lk-gh .icon-badge{background:#6e5494!important}.lk-rd .icon-badge{background:#FF4500!important}.lk-dc .icon-badge{background:#5865F2!important}
+  .screen > .header{position:sticky;top:-12px;z-index:30;background:var(--bg);margin:-12px -12px 12px;padding:12px}
 </style>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
@@ -1876,7 +1877,13 @@
       const body = document.createElement("div");
       let n = t.nextElementSibling;
       while (n && !n.classList.contains("section-title")) { const nx = n.nextElementSibling; body.appendChild(n); n = nx; }
-      t.after(body);
+      const sc = document.createElement("div");
+      sc.className = "screen";
+      sc.id = "cdp_" + items.length;
+      sc.style.zIndex = 210;
+      sc.innerHTML = `<div class="header"><button class="back-btn" onclick="closeScreen('${sc.id}')"><i class="ti ti-arrow-left"></i></button><div class="detail-title">${m[0]}</div></div>`;
+      sc.appendChild(body);
+      document.body.appendChild(sc);
       t.style.display = "none";
       t.onclick = null;
       const rs = body.querySelector("#recentSignals");
@@ -1884,11 +1891,10 @@
       const b = document.createElement("button");
       b.className = "quick-nav-btn " + m[1];
       b.innerHTML = `<span class="icon-badge"><i class="ti ${m[2]}"></i></span>${m[0]}`;
-      b.onclick = () => { items.forEach(x => { x.b.classList.toggle("sel", x.b === b); x.body.style.display = x.b === b ? "block" : "none"; }); };
+      b.onclick = () => { sc.classList.add("open"); sc.scrollTop = 0; };
       grid.appendChild(b);
       items.push({b, body});
     });
-    items[0].b.onclick();
   }
   async function openCoinDetail(symbol) {
     initSections();
