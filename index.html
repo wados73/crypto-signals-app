@@ -350,6 +350,9 @@
     <div class="section-title">Торгуется на биржах</div>
     <div id="exchangesSection"></div>
 
+    <div class="section-title">Киты</div>
+    <div id="coinWhales"></div>
+
     <div class="section-title">Рынок</div>
     <div id="marketDataSection"></div>
 
@@ -1668,6 +1671,19 @@
       el.innerHTML = (d.cards || []).map(c => `<div class="an-card ${c.tone}"><i class="ti ${AN_IC[c.icon] || 'ti-info-circle'} ic"></i><div><div class="tt">${c.title}</div><div class="tx">${c.text}</div></div></div>`).join("") || '<div class="empty-state">Данных пока мало</div>';
     } catch (e) { el.innerHTML = '<div class="empty-state">Анализ недоступен</div>'; }
   }
+  async function loadCoinWhales(symbol) {
+    const el = document.getElementById("coinWhales");
+    if (!el) return;
+    el.innerHTML = '<div class="empty-state">Загрузка...</div>';
+    try {
+      const r = await fetch(`${API_BASE}/api/signals/whale-activity?limit=500`);
+      const d = await r.json();
+      if (currentDetailSymbol !== symbol) return;
+      const base = x => String(x || "").toUpperCase().replace("USDT", "");
+      const L = (d.signals || []).filter(x => base(x.symbol) === base(symbol));
+      el.innerHTML = L.length ? L.map(x => `<div class="feed-item"><div class="top-row"><span class="symbol">${x.direction === 'up' ? '▲' : '▼'} ${x.symbol}</span><span class="time">${timeAgo(x.created_at)}</span></div><div class="detail ${x.direction}">${x.detail}</div></div>`).join("") : '<div class="empty-state">Китов по этой монете за последнее время не видно</div>';
+    } catch (e) { el.innerHTML = '<div class="empty-state">Не удалось загрузить</div>'; }
+  }
   async function loadDossier(symbol) {
     const el = document.getElementById("dossierSection");
     if (!el) return;
@@ -1862,7 +1878,7 @@
   function openDossierCoin(symbol) { openCoinDetail(symbol); }
   loadDossierCount();
 
-  const CD_SEC = {"Анализ монеты":["Анализ","new-listing","ti-chart-infographic"],"Ссылки":["Ссылки","whale","ti-link"],"Торгуется на биржах":["Биржи","arbitrage","ti-building-bank"],"Рынок":["Рынок","volume-mcap","ti-chart-candle"],"Досье":["Досье","dossier","ti-file-text"],"Новости":["Новости","outlook","ti-news"],"Сработавшие сигналы":["Сигналы","catalyst","ti-bolt"],"История сигналов по монете":["История","top-movers","ti-history"]};
+  const CD_SEC = {"Анализ монеты":["Анализ","new-listing","ti-chart-infographic"],"Ссылки":["Ссылки","whale","ti-link"],"Торгуется на биржах":["Биржи","arbitrage","ti-building-bank"],"Киты":["Киты","whale","ti-fish"],"Рынок":["Рынок","volume-mcap","ti-chart-candle"],"Досье":["Досье","dossier","ti-file-text"],"Новости":["Новости","outlook","ti-news"],"Сработавшие сигналы":["Сигналы","catalyst","ti-bolt"],"История сигналов по монете":["История","top-movers","ti-history"]};
   function initSections() {
     if (window._secInit) return;
     window._secInit = 1;
@@ -1937,6 +1953,7 @@
       document.getElementById("detailPrice").textContent = "Монета не найдена в базе";
     }
     loadAnalysis(symbol);
+    loadCoinWhales(symbol);
     loadDossier(symbol);
     loadVol(symbol);
     await loadKlines(symbol);
