@@ -158,6 +158,10 @@
   .regime-strip .rs-main{font-weight:600}
   .regime-strip .rs-sub{font-size:12px;opacity:.7}
 
+  .lnk-pill{padding:10px 16px;border-radius:14px;background:var(--card-bg);box-shadow:var(--shadow);border:1px solid var(--neutral);font-size:13px;font-weight:700;color:var(--text);text-decoration:none}
+  .buy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .buy-btn{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:16px;background:var(--card-bg);border:1px solid #FFC24B;color:var(--text);font-size:15px;font-weight:800;text-decoration:none}
+  .buy-btn span{font-size:12px;color:#FFC24B}
   /* MINI CARDS 4 per row */
   #coinsGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .mini{padding:10px 2px 8px !important;border-radius:16px !important;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;cursor:pointer;border:1px solid var(--neutral)}
@@ -323,6 +327,9 @@
     </div>
 
     <div id="levelsSection"></div>
+
+    <div id="coinLinksBox"></div>
+    <div id="buyBox"></div>
 
     <div class="section-title">Торгуется на биржах</div>
     <div id="exchangesSection"></div>
@@ -1845,6 +1852,7 @@
     document.getElementById("detailTicker").textContent = symbol;
     document.getElementById("detailSectorBadge").style.display = "none";
     loadSectorBadgeById(symbol, "detailSectorBadge");
+    loadCoinLinks(symbol);
     document.getElementById("detailIcon").src = coinIconUrl(symbol);
     document.getElementById("detailIcon").style.display = "block";
     document.getElementById("detailPrice").textContent = "Загрузка...";
@@ -1959,6 +1967,55 @@
     return num.toFixed(2);
   }
 
+  const REF_LINKS = {};
+  const TRADE_URL = {
+    "Binance": t => `https://www.binance.com/en/trade/${t}_USDT`,
+    "Bybit": t => `https://www.bybit.com/en/trade/spot/${t}/USDT`,
+    "OKX": t => `https://www.okx.com/trade-spot/${t.toLowerCase()}-usdt`,
+    "KuCoin": t => `https://www.kucoin.com/trade/${t}-USDT`,
+    "Gate.io": t => `https://www.gate.io/trade/${t}_USDT`,
+    "Bitget": t => `https://www.bitget.com/spot/${t}USDT`,
+  };
+  function buildBuy(symbol, exs) {
+    const t = symbol.replace("USDT", "").toUpperCase();
+    const list = (exs || []).filter(e => TRADE_URL[e.name]).slice(0, 6);
+    const box = document.getElementById("buyBox");
+    if (!list.length) { box.innerHTML = ""; return; }
+    let ref = false;
+    const btns = list.map(e => {
+      const r = REF_LINKS[e.name];
+      if (r) ref = true;
+      return `<a class="buy-btn" href="${dEsc(r || TRADE_URL[e.name](t))}" target="_blank" rel="noopener">${dEsc(e.name)}<span>Купить</span></a>`;
+    }).join("");
+    box.innerHTML = `<div class="section-title">Где купить</div><div class="buy-grid">${btns}</div>` + (ref ? `<div style="font-size:11px;color:var(--text-dim);margin-top:6px;">Партнёрские ссылки</div>` : "");
+  }
+
+  const _cgCache = {};
+  async function loadCoinLinks(symbol) {
+    const t = symbol.replace("USDT", "").toUpperCase();
+    const box = document.getElementById("coinLinksBox");
+    box.innerHTML = "";
+    document.getElementById("buyBox").innerHTML = "";
+    try {
+      let d = _cgCache[t];
+      if (!d) {
+        const sr = await (await fetch("https://api.coingecko.com/api/v3/search?query=" + encodeURIComponent(t))).json();
+        const c = (sr.coins || []).filter(x => (x.symbol || "").toUpperCase() === t).sort((a, b) => (a.market_cap_rank || 1e9) - (b.market_cap_rank || 1e9))[0];
+        if (!c) return;
+        d = await (await fetch("https://api.coingecko.com/api/v3/coins/" + c.id + "?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false")).json();
+        _cgCache[t] = d;
+      }
+      const L = d.links || {}, it = [];
+      const site = (L.homepage || []).find(Boolean); if (site) it.push(["Сайт проекта", site]);
+      if (L.twitter_screen_name) it.push(["X (Twitter)", "https://x.com/" + L.twitter_screen_name]);
+      if (L.telegram_channel_identifier) it.push(["Telegram", "https://t.me/" + L.telegram_channel_identifier]);
+      const ex = (L.blockchain_site || []).find(Boolean); if (ex) it.push(["Обозреватель сети", ex]);
+      const gh = ((L.repos_url || {}).github || []).find(Boolean); if (gh) it.push(["GitHub", gh]);
+      if (symbol !== currentDetailSymbol) return;
+      box.innerHTML = it.length ? '<div class="section-title">Ссылки</div><div style="display:flex;flex-wrap:wrap;gap:8px;">' + it.map(x => `<a class="lnk-pill" href="${dEsc(x[1])}" target="_blank" rel="noopener">${x[0]}</a>`).join("") + "</div>" : "";
+    } catch (e) {}
+  }
+
   async function loadExchanges(symbol) {
     try {
       const resp = await fetch(`${API_BASE}/api/coins/${symbol}/exchanges`);
@@ -1984,6 +2041,7 @@
             </div>
           </div>`;
       }).join("");
+      buildBuy(symbol, data.exchanges);
     } catch (e) {
       document.getElementById("exchangesSection").innerHTML = '<div class="empty-state">Не удалось загрузить</div>';
     }
