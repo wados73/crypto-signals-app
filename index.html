@@ -245,6 +245,11 @@
   .an-card .ic{font-size:28px;line-height:1}
   .an-card .tt{font-size:16px;font-weight:700;margin-bottom:3px}
   .an-card .tx{font-size:15px;line-height:1.4;color:var(--text)}
+  .sec-btn{display:flex;align-items:center;gap:12px;padding:16px;border-radius:14px;background:linear-gradient(135deg,#5b8def,#7a5cff);color:#fff!important;font-size:17px!important;font-weight:700;cursor:pointer;margin:10px 0!important}
+  .sec-btn>i:first-child{font-size:24px}
+  .sec-btn span{flex:1}
+  .sec-btn .chev{transition:transform .2s}
+  .sec-btn.open .chev{transform:rotate(180deg)}
 </style>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
@@ -338,7 +343,6 @@
     <div class="section-title" style="font-size:18px;">Анализ монеты</div>
     <div id="analysisBox"></div>
     <div id="coinLinksBox"></div>
-    <div id="buyBox"></div>
 
     <div class="section-title">Торгуется на биржах</div>
     <div id="exchangesSection"></div>
@@ -1855,7 +1859,28 @@
   function openDossierCoin(symbol) { openCoinDetail(symbol); }
   loadDossierCount();
 
+  const SEC_IC = {"Торгуется на биржах":"ti-building-bank","Рынок":"ti-chart-candle","Досье":"ti-file-text","Новости":"ti-news","История сигналов по монете":"ti-history"};
+  function initSections() {
+    if (window._secInit) return;
+    window._secInit = 1;
+    document.querySelectorAll("#detailScreen > .section-title").forEach(t => {
+      if (t.getAttribute("onclick")) return;
+      const name = t.textContent.trim();
+      if (name === "Анализ монеты") return;
+      const body = document.createElement("div");
+      let n = t.nextElementSibling;
+      while (n && !n.classList.contains("section-title")) { const nx = n.nextElementSibling; body.appendChild(n); n = nx; }
+      t.after(body);
+      const open = name === "Торгуется на биржах";
+      body.style.display = open ? "block" : "none";
+      t.classList.add("sec-btn");
+      if (open) t.classList.add("open");
+      t.innerHTML = `<i class="ti ${SEC_IC[name] || 'ti-list'}"></i><span>${name}</span><i class="ti ti-chevron-down chev"></i>`;
+      t.onclick = () => { const o = body.style.display === "none"; body.style.display = o ? "block" : "none"; t.classList.toggle("open", o); };
+    });
+  }
   async function openCoinDetail(symbol) {
+    initSections();
     tg.HapticFeedback.impactOccurred("light");
     currentDetailSymbol = symbol;
     currentChartType = "line";
@@ -2016,7 +2041,6 @@
     const t = symbol.replace("USDT", "").toUpperCase();
     const box = document.getElementById("coinLinksBox");
     box.innerHTML = "";
-    document.getElementById("buyBox").innerHTML = "";
     try {
       let d = _cgCache[t];
       if (!d) {
@@ -2062,7 +2086,6 @@
             </div>
           </div>`;
       }).join("");
-      buildBuy(symbol, data.exchanges);
     } catch (e) {
       document.getElementById("exchangesSection").innerHTML = '<div class="empty-state">Не удалось загрузить</div>';
     }
