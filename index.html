@@ -245,11 +245,12 @@
   .an-card .ic{font-size:28px;line-height:1}
   .an-card .tt{font-size:16px;font-weight:700;margin-bottom:3px}
   .an-card .tx{font-size:15px;line-height:1.4;color:var(--text)}
-  .sec-btn{display:flex;align-items:center;gap:12px;padding:16px;border-radius:14px;background:linear-gradient(135deg,#5b8def,#7a5cff);color:#fff!important;font-size:17px!important;font-weight:700;cursor:pointer;margin:10px 0!important}
-  .sec-btn>i:first-child{font-size:24px}
-  .sec-btn span{flex:1}
-  .sec-btn .chev{transition:transform .2s}
-  .sec-btn.open .chev{transform:rotate(180deg)}
+  .cd-grid,.lk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+  .cd-grid .quick-nav-btn,.lk-grid .quick-nav-btn{padding:14px 4px;font-size:13px;text-decoration:none;display:block}
+  .cd-grid .icon-badge,.lk-grid .icon-badge{width:42px;height:42px;margin-bottom:8px;font-size:22px}
+  .cd-grid .quick-nav-btn.sel{outline:2px solid var(--accent)}
+  .lk-web .icon-badge{background:#3B5BFF!important}.lk-x .icon-badge{background:#1d1d22!important}.lk-tg .icon-badge{background:#27A7E7!important}
+  .lk-scan .icon-badge{background:#FF8A1F!important}.lk-gh .icon-badge{background:#6e5494!important}.lk-rd .icon-badge{background:#FF4500!important}.lk-dc .icon-badge{background:#5865F2!important}
 </style>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
@@ -342,6 +343,7 @@
 
     <div class="section-title" style="font-size:18px;">Анализ монеты</div>
     <div id="analysisBox"></div>
+    <div class="section-title">Ссылки</div>
     <div id="coinLinksBox"></div>
 
     <div class="section-title">Торгуется на биржах</div>
@@ -1859,25 +1861,34 @@
   function openDossierCoin(symbol) { openCoinDetail(symbol); }
   loadDossierCount();
 
-  const SEC_IC = {"Торгуется на биржах":"ti-building-bank","Рынок":"ti-chart-candle","Досье":"ti-file-text","Новости":"ti-news","История сигналов по монете":"ti-history"};
+  const CD_SEC = {"Анализ монеты":["Анализ","new-listing","ti-chart-infographic"],"Ссылки":["Ссылки","whale","ti-link"],"Торгуется на биржах":["Биржи","arbitrage","ti-building-bank"],"Рынок":["Рынок","volume-mcap","ti-chart-candle"],"Досье":["Досье","dossier","ti-file-text"],"Новости":["Новости","outlook","ti-news"],"Сработавшие сигналы":["Сигналы","catalyst","ti-bolt"],"История сигналов по монете":["История","top-movers","ti-history"]};
   function initSections() {
     if (window._secInit) return;
     window._secInit = 1;
-    document.querySelectorAll("#detailScreen > .section-title").forEach(t => {
-      if (t.getAttribute("onclick")) return;
-      const name = t.textContent.trim();
-      if (name === "Анализ монеты") return;
+    const ts = [...document.querySelectorAll("#detailScreen > .section-title")];
+    const grid = document.createElement("div");
+    grid.className = "cd-grid";
+    ts[0].before(grid);
+    const items = [];
+    ts.forEach(t => {
+      const m = CD_SEC[t.textContent.trim()];
+      if (!m) return;
       const body = document.createElement("div");
       let n = t.nextElementSibling;
       while (n && !n.classList.contains("section-title")) { const nx = n.nextElementSibling; body.appendChild(n); n = nx; }
       t.after(body);
-      const open = name === "Торгуется на биржах";
-      body.style.display = open ? "block" : "none";
-      t.classList.add("sec-btn");
-      if (open) t.classList.add("open");
-      t.innerHTML = `<i class="ti ${SEC_IC[name] || 'ti-list'}"></i><span>${name}</span><i class="ti ti-chevron-down chev"></i>`;
-      t.onclick = () => { const o = body.style.display === "none"; body.style.display = o ? "block" : "none"; t.classList.toggle("open", o); };
+      t.style.display = "none";
+      t.onclick = null;
+      const rs = body.querySelector("#recentSignals");
+      if (rs) rs.style.display = "block";
+      const b = document.createElement("button");
+      b.className = "quick-nav-btn " + m[1];
+      b.innerHTML = `<span class="icon-badge"><i class="ti ${m[2]}"></i></span>${m[0]}`;
+      b.onclick = () => { items.forEach(x => { x.b.classList.toggle("sel", x.b === b); x.body.style.display = x.b === b ? "block" : "none"; }); };
+      grid.appendChild(b);
+      items.push({b, body});
     });
+    items[0].b.onclick();
   }
   async function openCoinDetail(symbol) {
     initSections();
@@ -2040,25 +2051,27 @@
   async function loadCoinLinks(symbol) {
     const t = symbol.replace("USDT", "").toUpperCase();
     const box = document.getElementById("coinLinksBox");
-    box.innerHTML = "";
+    box.innerHTML = '<div class="empty-state">Загрузка...</div>';
     try {
       let d = _cgCache[t];
       if (!d) {
         const sr = await (await fetch("https://api.coingecko.com/api/v3/search?query=" + encodeURIComponent(t))).json();
         const c = (sr.coins || []).filter(x => (x.symbol || "").toUpperCase() === t).sort((a, b) => (a.market_cap_rank || 1e9) - (b.market_cap_rank || 1e9))[0];
-        if (!c) return;
+        if (!c) { box.innerHTML = '<div class="empty-state">Ссылок нет</div>'; return; }
         d = await (await fetch("https://api.coingecko.com/api/v3/coins/" + c.id + "?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false")).json();
         _cgCache[t] = d;
       }
       const L = d.links || {}, it = [];
-      const site = (L.homepage || []).find(Boolean); if (site) it.push(["Сайт проекта", site]);
-      if (L.twitter_screen_name) it.push(["X (Twitter)", "https://x.com/" + L.twitter_screen_name]);
-      if (L.telegram_channel_identifier) it.push(["Telegram", "https://t.me/" + L.telegram_channel_identifier]);
-      const ex = (L.blockchain_site || []).find(Boolean); if (ex) it.push(["Обозреватель сети", ex]);
-      const gh = ((L.repos_url || {}).github || []).find(Boolean); if (gh) it.push(["GitHub", gh]);
+      const site = (L.homepage || []).find(Boolean); if (site) it.push(["Сайт", site, "web", "ti-world"]);
+      if (L.twitter_screen_name) it.push(["X", "https://x.com/" + L.twitter_screen_name, "x", "ti-brand-x"]);
+      if (L.telegram_channel_identifier) it.push(["Telegram", "https://t.me/" + L.telegram_channel_identifier, "tg", "ti-brand-telegram"]);
+      const ex = (L.blockchain_site || []).find(Boolean); if (ex) it.push(["Сеть", ex, "scan", "ti-radar-2"]);
+      const gh = ((L.repos_url || {}).github || []).find(Boolean); if (gh) it.push(["GitHub", gh, "gh", "ti-brand-github"]);
+      if (L.subreddit_url) it.push(["Reddit", L.subreddit_url, "rd", "ti-brand-reddit"]);
+      const dc = (L.chat_url || []).find(u => u && u.includes("discord")); if (dc) it.push(["Discord", dc, "dc", "ti-brand-discord"]);
       if (symbol !== currentDetailSymbol) return;
-      box.innerHTML = it.length ? '<div class="section-title">Ссылки</div><div style="display:flex;flex-wrap:wrap;gap:8px;">' + it.map(x => `<a class="lnk-pill" href="${dEsc(x[1])}" target="_blank" rel="noopener">${x[0]}</a>`).join("") + "</div>" : "";
-    } catch (e) {}
+      box.innerHTML = it.length ? '<div class="lk-grid">' + it.map(x => `<a class="quick-nav-btn lk-${x[2]}" href="${dEsc(x[1])}" target="_blank" rel="noopener"><span class="icon-badge"><i class="ti ${x[3]}"></i></span>${x[0]}</a>`).join("") + "</div>" : '<div class="empty-state">Ссылок нет</div>';
+    } catch (e) { box.innerHTML = '<div class="empty-state">Ссылок нет</div>'; }
   }
 
   async function loadExchanges(symbol) {
