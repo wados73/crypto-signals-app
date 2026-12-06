@@ -1028,7 +1028,7 @@
         container.innerHTML = '<div class="empty-state">Активных сигналов пока нет</div>';
         return;
       }
-      container.innerHTML = g4(coins.map(c => miniCard(c.symbol, c.direction === 'up' ? 'up' : 'down', (c.direction === 'up' ? '▲ ' : '▼ ') + (c.signal_count || 0) + ' сигн.', false).replace('onclick="', 'onclick="closeScreen(\'allSignalsScreen\'); ')).join(""));
+      container.innerHTML = g4(coins.map(c => miniCard(c.symbol, c.direction === 'up' ? 'up' : 'down', (c.direction === 'up' ? '▲ ' : '▼ ') + (c.signal_count || 0) + ' сигн.', false)).join(""));
     } catch (e) {
       container.innerHTML = '<div class="empty-state">Не удалось загрузить</div>';
     }
@@ -1831,7 +1831,7 @@
       el.innerHTML = `<div class="empty-state">Досье недоступно</div>`;
     }
   }
-  function openDossierCoin(symbol) { closeScreen("dossierListScreen"); openCoinDetail(symbol); }
+  function openDossierCoin(symbol) { openCoinDetail(symbol); }
   loadDossierCount();
 
   async function openCoinDetail(symbol) {
