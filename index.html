@@ -593,9 +593,15 @@
     imgEl.replaceWith(div);
   }
 
+  let ICONS = {};
+  try { ICONS = JSON.parse(localStorage.getItem("icons") || "{}"); } catch (e) {}
+  fetch("https://wadcrypto.duckdns.org/api/icons").then(r => r.json()).then(m => {
+    if (m && Object.keys(m).length > 50) { ICONS = m; try { localStorage.setItem("icons", JSON.stringify(m)); } catch (e) {} }
+  }).catch(() => {});
   function coinIconUrl(symbol) {
     const ticker = symbol.replace("USDT", "").toLowerCase();
-    return `https://assets.coincap.io/assets/icons/${ticker}@2x.png`;
+    const u = ICONS[ticker.toUpperCase()];
+    return u ? u + "#sym=" + ticker : `https://assets.coincap.io/assets/icons/${ticker}@2x.png`;
   }
 
   function linkifyText(text) {
@@ -626,13 +632,13 @@
       </div>
       <div class="levels-box">
         <div class="row"><span class="label">Монета</span><span>${s.symbol}</span></div>
-        <div class="row"><span class="label">Направление</span><span>${s.direction === 'up' ? '▲ ВВЕРХ' : '▼ ВНИЗ'}</span></div>
+        <div class="row"><span class="label">Направление</span><span>${INFO_SRC.has(s.source) ? '● нейтрально' : (s.direction === 'up' ? '▲ ВВЕРХ' : '▼ ВНИЗ')}</span></div>
         <div class="row"><span class="label">Тип</span><span>${sourceLabel}</span></div>
         <div class="row"><span class="label">Биржа</span><span style="display:flex;align-items:center;gap:6px;"><img src="https://www.google.com/s2/favicons?sz=64&domain=${ex.domain}" style="width:16px;height:16px;border-radius:50%;" onerror="this.style.display='none'">${ex.label}</span></div>
         <div class="row"><span class="label">Время</span><span>${new Date(s.created_at).toLocaleString('ru-RU')}</span></div>
       </div>
       <div class="news-item" style="cursor:default;">
-        <div class="title" style="color: ${s.direction === 'up' ? 'var(--green)' : 'var(--red)'}; font-weight: 600;">${linkifyText(s.detail)}</div>
+        <div class="title" style="color: ${INFO_SRC.has(s.source) ? 'var(--text-dim)' : (s.direction === 'up' ? 'var(--green)' : 'var(--red)')}; font-weight: 600;">${linkifyText(s.detail)}</div>
       </div>
     `;
   }
@@ -1105,10 +1111,10 @@
       return `
       <div class="feed-item" onclick="openEventDetail(${idx})">
         <div class="top-row">
-          <span class="symbol">${s.direction === 'up' ? '▲' : '▼'} ${s.symbol}</span>
+          <span class="symbol">${dirIcon(s)} ${s.symbol}</span>
           <span class="time">${timeAgo(s.created_at)}</span>
         </div>
-        <div class="detail ${s.direction}">${s.detail}</div>
+        <div class="detail ${dirCls(s)}">${s.detail}</div>
         <div class="sector-badge" id="sector-whale-${idx}" style="display:none;"></div>
       </div>
     `;
@@ -1137,6 +1143,9 @@
     }
   }
 
+  var INFO_SRC = new Set(["volume_mcap_ratio", "coingecko_trending", "funding", "longshort", "whale_wallet", "news", "new_listing_news"]);
+  function dirIcon(x) { return INFO_SRC.has(x.source) ? "●" : (x.direction === "up" ? "▲" : "▼"); }
+  function dirCls(x) { return INFO_SRC.has(x.source) ? "neutral" : x.direction; }
   function renderVolumeMcapFeed() {
     const el = document.getElementById("volumeMcapList");
     if (_volumeMcapCache.length === 0) {
@@ -1146,10 +1155,10 @@
     el.innerHTML = _volumeMcapCache.map((s) => `
       <div class="feed-item">
         <div class="top-row">
-          <span class="symbol">${s.direction === 'up' ? '▲' : '▼'} ${s.symbol}</span>
+          <span class="symbol">${dirIcon(s)} ${s.symbol}</span>
           <span class="time">${timeAgo(s.created_at)}</span>
         </div>
-        <div class="detail ${s.direction}">${s.detail}</div>
+        <div class="detail ${dirCls(s)}">${s.detail}</div>
       </div>
     `).join("");
   }
@@ -1693,7 +1702,7 @@
       if (currentDetailSymbol !== symbol) return;
       const base = x => String(x || "").toUpperCase().replace("USDT", "");
       const L = (d.signals || []).filter(x => base(x.symbol) === base(symbol));
-      el.innerHTML = L.length ? L.map(x => `<div class="feed-item"><div class="top-row"><span class="symbol">${x.direction === 'up' ? '▲' : '▼'} ${x.symbol}</span><span class="time">${timeAgo(x.created_at)}</span></div><div class="detail ${x.direction}">${x.detail}</div></div>`).join("") : '<div class="empty-state">Китов по этой монете за последнее время не видно</div>';
+      el.innerHTML = L.length ? L.map(x => `<div class="feed-item"><div class="top-row"><span class="symbol">${dirIcon(x)} ${x.symbol}</span><span class="time">${timeAgo(x.created_at)}</span></div><div class="detail ${dirCls(x)}">${x.detail}</div></div>`).join("") : '<div class="empty-state">Китов по этой монете за последнее время не видно</div>';
     } catch (e) { el.innerHTML = '<div class="empty-state">Не удалось загрузить</div>'; }
   }
   async function loadDossier(symbol) {
@@ -2006,7 +2015,7 @@
     signalsEl.innerHTML = (data.recent_signals && data.recent_signals.length > 0)
       ? data.recent_signals.map(s => `
         <div class="signal-item">
-          <div class="src">${s.source} · ${s.direction === 'up' ? '▲' : '▼'}</div>
+          <div class="src">${s.source} · ${dirIcon(s)}</div>
           <div class="detail">${s.detail || ''}</div>
           <div class="time">${new Date(s.created_at).toLocaleString('ru-RU')}</div>
         </div>`).join("")
