@@ -1156,6 +1156,21 @@
       if (sup.length) {
         h += '<div class="eg-box"><b>Что отсеяно и почему</b>' + sup.map((x) => `<div class="eg-dim">${x.reason}: ${x.n}</div>`).join("") + "</div>";
       }
+      try {
+        const q = await (await fetch(`${DOSSIER_API}/api/paper-v2`)).json();
+        const gain = q.equity - q.start;
+        const pts = q.curve.map((x) => x[1]);
+        let svg = "";
+        if (pts.length > 1) {
+          const lo = Math.min(q.start, ...pts), hi = Math.max(q.start, ...pts), W = 300, Hh = 70;
+          const y = (v) => (hi === lo ? Hh / 2 : Hh - ((v - lo) / (hi - lo)) * (Hh - 6) - 3);
+          const path = pts.map((v, i) => (i ? "L" : "M") + (i * W / (pts.length - 1)).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+          svg = `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;height:70px;margin-top:8px;"><line x1="0" x2="${W}" y1="${y(q.start)}" y2="${y(q.start)}" stroke="currentColor" opacity="0.25" stroke-dasharray="3 3"/><path d="${path}" fill="none" stroke="${gain >= 0 ? "var(--green)" : "var(--red)"}" stroke-width="2"/></svg>`;
+        }
+        h += `<div class="eg-box"><b>Бумажный счёт</b> (виртуальные ${q.start}$)<br>Баланс: <b>${q.equity}$</b> (${gain >= 0 ? "+" : ""}${gain.toFixed(2)}$) · закрыто ${q.closed}, в плюс ${q.wins} · макс. просадка ${q.maxdd}%${svg}<div class="eg-dim">Риск 1% на сделку, не больше 3 позиций, дневной лимит убытка 3%, повторный вход по монете не раньше чем через 24 ч. Комиссии и проскальзывание учтены. Реальный режим закрыт: нужно 100 закрытых сделок и плюс после комиссий (сейчас ${q.closed}).</div></div>`;
+        if (q.open.length) h += '<div class="eg-box"><b>Открытые позиции</b>' + q.open.map((x) => `<div class="eg-dim">${x.direction === "up" ? "▲" : "▼"} ${x.symbol} · ${x.notional}$ · ${timeAgo(x.entry_at)}</div>`).join("") + "</div>";
+        if (q.skips.length) h += '<div class="eg-box"><b>Пропущено правилами риска</b>' + q.skips.map((x) => `<div class="eg-dim">${x.reason}: ${x.n}</div>`).join("") + "</div>";
+      } catch (e) {}
       h += '<div class="section-title" style="font-size:16px;">Выданные</div>';
       h += d.issued.length ? d.issued.map((x) => `
         <div class="feed-item">
