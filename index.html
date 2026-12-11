@@ -74,6 +74,10 @@
   .sector-badge.gaming { background: rgba(186,117,23,0.15); color: #BA7517; }
   .sector-badge.ai { background: rgba(186,117,23,0.15); color: #BA7517; }
   .sector-badge.other, .sector-badge.unknown { background: rgba(138,138,146,0.12); color: #8a8a92; }
+  .quick-nav-btn.engine .icon-badge { background: rgba(127,119,221,0.15); color: #7F77DD; }
+  .eg-box { background: var(--card-bg); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; font-size: 13px; line-height: 1.45; }
+  .eg-box b { font-weight: 700; }
+  .eg-dim { color: var(--text-dim); font-size: 12px; }
   .empty-state { text-align: center; color: var(--text-dim); padding: 40px 20px; font-size: 14px; }
   .star { cursor: pointer; }
   .star.active { color: #f5c518; }
@@ -290,7 +294,7 @@
   </div>
 
   <div class="quick-nav-row"><button class="quick-nav-btn dossier" onclick="openDossierList()"><span class="icon-badge"><i class="ti ti-file-text"></i></span>Досье<span class="count" id="dossierCount">···</span></button><button class="quick-nav-btn bank" onclick="openBankUsdt()"><span class="icon-badge"><i class="ti ti-building-bank"></i></span>Банки USDT<span class="count" id="bankCount">···</span></button></div>
-  <div class="quick-nav-row"><button class="quick-nav-btn outlook" onclick="openOutlookFeed()"><span class="icon-badge"><i class="ti ti-bulb"></i></span>Что ожидать<span class="count" id="outlookCount">···</span></button></div>
+  <div class="quick-nav-row"><button class="quick-nav-btn outlook" onclick="openOutlookFeed()"><span class="icon-badge"><i class="ti ti-bulb"></i></span>Что ожидать<span class="count" id="outlookCount">···</span></button><button class="quick-nav-btn engine" onclick="openEngine()"><span class="icon-badge"><i class="ti ti-adjustments-check"></i></span>Движок v2<span class="count" id="engineCount">тест</span></button></div>
   </div>
 
   <div id="bankUsdtScreen" class="screen">
@@ -398,6 +402,14 @@
       <button data-filter="whale_wallet" onclick="setWhaleFilter('whale_wallet', this)">Кошельки</button>
     </div>
     <div id="whaleList"><div class="empty-state">Загрузка...</div></div>
+  </div>
+
+  <div id="engineScreen" class="screen">
+    <div class="header">
+      <button class="back-btn" onclick="closeScreen('engineScreen')"><i class="ti ti-arrow-left"></i></button>
+      <div class="detail-title"><i class="ti ti-adjustments-check" style="margin-right:6px;"></i>Движок v2</div>
+    </div>
+    <div id="engineBody"><div class="empty-state">Загрузка...</div></div>
   </div>
 
   <div id="volumeMcapScreen" class="screen">
@@ -1123,6 +1135,39 @@
       const idx = _whaleSignalsCache.indexOf(s);
       loadSectorBadgeById(s.symbol, `sector-whale-${idx}`);
     });
+  }
+
+  function openEngine() {
+    document.getElementById("engineScreen").classList.add("open");
+    loadEngine();
+  }
+
+  async function loadEngine() {
+    const el = document.getElementById("engineBody");
+    try {
+      const d = await (await fetch(`${DOSSIER_API}/api/engine`)).json();
+      const RG = { bear: "падение", bull: "рост", flat: "флэт" };
+      const pc = (tp, sl) => (tp + sl) >= 30 ? Math.round(100 * tp / (tp + sl)) + "%" : "мало данных (" + (tp + sl) + ")";
+      const iss = d.stats.filter((x) => x.issued);
+      const itp = iss.reduce((a, x) => a + (x.tp || 0), 0), isl = iss.reduce((a, x) => a + (x.sl || 0), 0), icnt = iss.reduce((a, x) => a + x.n, 0);
+      const sup = d.stats.filter((x) => !x.issued);
+      let h = `<div class="eg-box"><b>Режим рынка:</b> ${RG[d.regime] || d.regime || "—"}<div class="eg-dim">Работает в тестовом режиме${d.since ? " с " + new Date(d.since).toLocaleDateString("ru") : ""}. Алерты нигде не рассылаются, только копятся и проверяются по реальным ценам.</div></div>`;
+      h += `<div class="eg-box"><b>Доля тейков (тейк раньше стопа)</b><br>Движок v2: ${icnt} выдано, ${pc(itp, isl)}<br>Старые алерты за тот же период: ${d.old.n}, ${pc(d.old.tp, d.old.sl)}<div class="eg-dim">Безубыток около 36–38%. Выводы только когда набрано от 30 закрытых сделок.</div></div>`;
+      if (sup.length) {
+        h += '<div class="eg-box"><b>Что отсеяно и почему</b>' + sup.map((x) => `<div class="eg-dim">${x.reason}: ${x.n}</div>`).join("") + "</div>";
+      }
+      h += '<div class="section-title" style="font-size:16px;">Выданные</div>';
+      h += d.issued.length ? d.issued.map((x) => `
+        <div class="feed-item">
+          <div class="top-row"><span class="symbol">${x.direction === "up" ? "▲" : "▼"} ${x.symbol}</span><span class="time">${timeAgo(x.created_at)}</span></div>
+          <div class="detail">Совпало ${x.n_raw} сигналов (разных источников: ${x.n_uniq}). Вход ${x.price}, тейк ${x.take_profit}, стоп ${x.stop_loss}. Оценка шанса ${Math.round((x.p_est || 0) * 100)}%. Итог: ${({ tp_hit: "тейк", sl_hit: "стоп", expired: "не сработал" })[x.outcome] || "в ожидании"}</div>
+        </div>`).join("") : '<div class="empty-state">Пока ни одного: фильтры строгие</div>';
+      el.innerHTML = h;
+      const ec = document.getElementById("engineCount");
+      if (ec) ec.textContent = icnt + " выдано";
+    } catch (e) {
+      el.innerHTML = '<div class="empty-state">Не удалось загрузить</div>';
+    }
   }
 
   let _volumeMcapCache = [];
