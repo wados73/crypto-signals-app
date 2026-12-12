@@ -1142,6 +1142,37 @@
     loadEngine();
   }
 
+  const ENG_SRC = { order_flow: "Поток ордеров", orderbook: "Стакан", volume_spike: "Всплеск объёма", ema_trend: "EMA-тренд", macd: "MACD", price_rsi: "RSI", divergence: "Дивергенция", open_interest: "Открытый интерес", liquidation: "Ликвидации", sr_breakout: "Пробой уровня", whale_trade: "Крупные сделки", funding: "Фандинг", longshort: "Лонг/шорт", volume_mcap_ratio: "Объём/капа", coingecko_trending: "CoinGecko тренд", news: "Новости" };
+  function engPx(v) {
+    if (v == null) return "—";
+    const n = Number(v), d = n >= 100 ? 2 : n >= 1 ? 4 : n >= 0.01 ? 5 : 8;
+    return parseFloat(n.toFixed(d)).toString();
+  }
+  function engHM(iso) {
+    if (!iso) return "—";
+    const t = new Date(iso);
+    return t.toLocaleString("ru", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+  function engCard(x) {
+    const up = x.direction === "up";
+    const res = ({ tp_hit: "тейк достигнут", sl_hit: "сработал стоп", expired: "24 часа прошли, ни тейк, ни стоп" })[x.outcome] || "в ожидании";
+    const why = (x.why || "").split(" | ").filter(Boolean).map((r) => {
+      const i = r.indexOf(": ");
+      const k = i > 0 ? r.slice(0, i) : r;
+      return `<div class="eg-dim">• ${ENG_SRC[k] || k}${i > 0 ? ": " + r.slice(i + 2) : ""}</div>`;
+    }).join("");
+    const chance = x.p_est != null ? `${Math.round(x.p_est * 100)}%` + (x.n_calib ? ` (по ${x.n_calib} похожим случаям)` : "") : "—";
+    return `<div class="feed-item">
+      <div class="top-row"><span class="symbol">${up ? "▲ ЛОНГ" : "▼ ШОРТ"} ${x.symbol}</span><span class="time">${timeAgo(x.created_at)}</span></div>
+      <div class="eg-dim">Условная оценка, не гарантия. Шанс «тейк раньше стопа»: <b>${chance}</b>. Безубыток около 36–38%.</div>
+      <div class="eg-dim" style="margin-top:6px;">Найден: ${engHM(x.created_at)}<br>Данные получены: ${engHM(x.data_at)}${x.latency_s != null ? " (задержка " + x.latency_s + " с)" : ""}<br>Подтверждения: ${x.n_uniq} независимых источников, ${x.n_raw} сигналов</div>
+      <div class="eg-dim" style="margin-top:6px;">Вход ≈ ${engPx(x.price)} · Тейк ${engPx(x.take_profit)} · Стоп ${engPx(x.stop_loss)}</div>
+      ${why ? '<div style="margin-top:6px;"><b style="font-size:12px;">Причина сигнала</b>' + why + "</div>" : ""}
+      <div class="eg-dim" style="margin-top:6px;">Отмена: цена дошла до стопа ${engPx(x.stop_loss)} или прошло 24 часа без тейка.</div>
+      <div class="eg-dim" style="margin-top:6px;"><b>Итог:</b> ${res}</div>
+    </div>`;
+  }
+
   async function loadEngine() {
     const el = document.getElementById("engineBody");
     try {
@@ -1172,11 +1203,7 @@
         if (q.skips.length) h += '<div class="eg-box"><b>Пропущено правилами риска</b>' + q.skips.map((x) => `<div class="eg-dim">${x.reason}: ${x.n}</div>`).join("") + "</div>";
       } catch (e) {}
       h += '<div class="section-title" style="font-size:16px;">Выданные</div>';
-      h += d.issued.length ? d.issued.map((x) => `
-        <div class="feed-item">
-          <div class="top-row"><span class="symbol">${x.direction === "up" ? "▲" : "▼"} ${x.symbol}</span><span class="time">${timeAgo(x.created_at)}</span></div>
-          <div class="detail">Совпало ${x.n_raw} сигналов (разных источников: ${x.n_uniq}). Вход ${x.price}, тейк ${x.take_profit}, стоп ${x.stop_loss}. Оценка шанса ${Math.round((x.p_est || 0) * 100)}%. Итог: ${({ tp_hit: "тейк", sl_hit: "стоп", expired: "не сработал" })[x.outcome] || "в ожидании"}</div>
-        </div>`).join("") : '<div class="empty-state">Пока ни одного: фильтры строгие</div>';
+      h += d.issued.length ? d.issued.map((x) => engCard(x)).join("") : '<div class="empty-state">Пока ни одного: фильтры строгие</div>';
       el.innerHTML = h;
       const ec = document.getElementById("engineCount");
       if (ec) ec.textContent = icnt + " выдано";
