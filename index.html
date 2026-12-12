@@ -1243,21 +1243,45 @@
   var INFO_SRC = new Set(["volume_mcap_ratio", "coingecko_trending", "funding", "longshort", "whale_wallet", "news", "new_listing_news"]);
   function dirIcon(x) { return INFO_SRC.has(x.source) ? "●" : (x.direction === "up" ? "▲" : "▼"); }
   function dirCls(x) { return INFO_SRC.has(x.source) ? "neutral" : x.direction; }
+  function vmRatio(s) {
+    const m = (s.detail || "").match(/(\d+(?:[.,]\d+)?)\s?(%|x|×|раз)/i);
+    return m ? m[1] + (m[2] === "%" ? "%" : "×") : "";
+  }
   function renderVolumeMcapFeed() {
     const el = document.getElementById("volumeMcapList");
     if (_volumeMcapCache.length === 0) {
       el.innerHTML = '<div class="empty-state">Сигналов пока нет</div>';
       return;
     }
-    el.innerHTML = _volumeMcapCache.map((s) => `
-      <div class="feed-item">
-        <div class="top-row">
-          <span class="symbol">${dirIcon(s)} ${s.symbol}</span>
-          <span class="time">${timeAgo(s.created_at)}</span>
-        </div>
-        <div class="detail ${dirCls(s)}">${s.detail}</div>
+    el.innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">' + _volumeMcapCache.map((s, i) => {
+      const t = s.symbol.replace("USDT", "");
+      return `<div class="card mini" onclick="openVmDetail(${i})">
+        <img class="mi" src="${coinIconUrl(s.symbol)}" onerror="iconFallback(this, '${t}')">
+        <div class="mt">${t}</div>
+        <div class="mp neutral">● ${vmRatio(s)}</div>
+      </div>`;
+    }).join("") + "</div>";
+  }
+  function openVmDetail(i) {
+    const s = _volumeMcapCache[i];
+    if (!s) return;
+    const t = s.symbol.replace("USDT", "");
+    document.getElementById("eventDetailScreen").classList.add("open");
+    document.getElementById("eventDetailContent").innerHTML = `
+      <div style="text-align:center;margin-bottom:14px;">
+        <div class="wh-logo" style="width:72px;height:72px;"><img class="coin" style="width:72px;height:72px;" src="${coinIconUrl(s.symbol)}" onerror="iconFallback(this, '${t}', true)"></div>
+        <div style="font-size:20px;font-weight:700;">${t}</div>
+        <div class="wh-arr neutral" style="font-size:18px;">● ${vmRatio(s)}</div>
       </div>
-    `).join("");
+      <div class="levels-box">
+        <div class="row"><span class="label">Монета</span><span>${s.symbol}</span></div>
+        <div class="row"><span class="label">Тип</span><span>Объём к капитализации</span></div>
+        <div class="row"><span class="label">Направление</span><span>не подтверждено</span></div>
+        <div class="row"><span class="label">Время</span><span>${new Date(s.created_at).toLocaleString('ru-RU')}</span></div>
+      </div>
+      <div class="news-item" style="cursor:default;">
+        <div class="title" style="font-weight: 600;">${linkifyText(s.detail)}</div>
+      </div>`;
   }
 
     let _catalystCache = [];
