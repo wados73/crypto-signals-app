@@ -78,6 +78,17 @@
   .eg-box { background: var(--card-bg); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; font-size: 13px; line-height: 1.45; }
   .eg-box b { font-weight: 700; }
   .eg-dim { color: var(--text-dim); font-size: 12px; }
+  .wh-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .wh-tile { background: var(--card-bg); border-radius: 18px; padding: 12px 4px 10px; text-align: center; border: 1px solid transparent; }
+  .wh-tile.up { background: rgba(38,194,129,.14); border-color: rgba(38,194,129,.4); }
+  .wh-tile.down { background: rgba(229,72,77,.14); border-color: rgba(229,72,77,.4); }
+  .wh-logo { position: relative; width: 48px; height: 48px; margin: 0 auto 6px; }
+  .wh-logo .coin, .wh-logo .coin-icon-fallback { width: 48px; height: 48px; border-radius: 50%; }
+  .wh-logo .ex { position: absolute; right: -6px; bottom: -3px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bg); background: #fff; }
+  .wh-sym { font-weight: 700; font-size: 14px; }
+  .wh-arr { font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .wh-arr.up { color: var(--green); } .wh-arr.down { color: var(--red); } .wh-arr.neutral { color: var(--text-dim); }
+  .wh-time { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
   .empty-state { text-align: center; color: var(--text-dim); padding: 40px 20px; font-size: 14px; }
   .star { cursor: pointer; }
   .star.active { color: #f5c518; }
@@ -638,9 +649,10 @@
     const sourceLabel = s.source === "whale_trade" ? "Крупная сделка" : "Перевод кошелька";
     const ex = detectExchange(s.source, s.detail);
     document.getElementById("eventDetailContent").innerHTML = `
-      <div class="exchange-icon-badge">
-        <img src="${coinIconUrl(s.symbol)}" style="width:32px;height:32px;border-radius:50%;" onerror="iconFallback(this, '${s.symbol.replace('USDT','')}', false)">
-        <span class="name">${s.symbol}</span>
+      <div style="text-align:center;margin-bottom:14px;">
+        <div class="wh-logo" style="width:72px;height:72px;"><img class="coin" style="width:72px;height:72px;" src="${coinIconUrl(s.symbol)}" onerror="iconFallback(this, '${s.symbol.replace('USDT','')}', true)"><img class="ex" style="width:30px;height:30px;" src="https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${ex.domain}&size=64" onerror="this.style.display='none'"></div>
+        <div style="font-size:20px;font-weight:700;">${s.symbol.replace('USDT','')}</div>
+        <div class="wh-arr ${whDir(s)}" style="font-size:18px;">${whArrow(s)} ${whAmount(s)}</div>
       </div>
       <div class="levels-box">
         <div class="row"><span class="label">Монета</span><span>${s.symbol}</span></div>
@@ -1109,6 +1121,15 @@
     renderWhaleFeed();
   }
 
+  function whDir(s) { return s.source === "whale_wallet" ? "neutral" : s.direction; }
+  function whArrow(s) { const d = whDir(s); return d === "up" ? "▲" : d === "down" ? "▼" : "●"; }
+  function whAmount(s) {
+    const m = (s.detail || "").match(/\$\s?[\d.,]+\s?(?:[KkMmBb]|тыс|млн|млрд)?/);
+    return m ? m[0].replace(/\s+/g, "") : "";
+  }
+  function whExLogo(ex) {
+    return `<img class="ex" src="https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${ex.domain}&size=64" onerror="this.style.display='none'">`;
+  }
   function renderWhaleFeed() {
     const el = document.getElementById("whaleList");
     const filtered = _whaleFilterActive === "all"
@@ -1118,23 +1139,19 @@
       el.innerHTML = '<div class="empty-state">Активности пока нет</div>';
       return;
     }
-    el.innerHTML = filtered.map((s) => {
+    el.innerHTML = '<div class="wh-grid">' + filtered.map((s) => {
       const idx = _whaleSignalsCache.indexOf(s);
+      const t = s.symbol.replace("USDT", "");
+      const ex = detectExchange(s.source, s.detail || "");
+      const d = whDir(s);
       return `
-      <div class="feed-item" onclick="openEventDetail(${idx})">
-        <div class="top-row">
-          <span class="symbol">${dirIcon(s)} ${s.symbol}</span>
-          <span class="time">${timeAgo(s.created_at)}</span>
-        </div>
-        <div class="detail ${dirCls(s)}">${s.detail}</div>
-        <div class="sector-badge" id="sector-whale-${idx}" style="display:none;"></div>
-      </div>
-    `;
-    }).join("");
-    filtered.forEach((s) => {
-      const idx = _whaleSignalsCache.indexOf(s);
-      loadSectorBadgeById(s.symbol, `sector-whale-${idx}`);
-    });
+      <div class="wh-tile ${d}" onclick="openEventDetail(${idx})">
+        <div class="wh-logo"><img class="coin" src="${coinIconUrl(s.symbol)}" onerror="iconFallback(this, '${t}', false)">${whExLogo(ex)}</div>
+        <div class="wh-sym">${t}</div>
+        <div class="wh-arr ${d}">${whArrow(s)} ${whAmount(s)}</div>
+        <div class="wh-time">${timeAgo(s.created_at)}</div>
+      </div>`;
+    }).join("") + "</div>";
   }
 
   function openEngine() {
