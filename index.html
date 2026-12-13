@@ -623,6 +623,15 @@
   fetch("https://wadcrypto.duckdns.org/api/icons").then(r => r.json()).then(m => {
     if (m && Object.keys(m).length > 50) { ICONS = m; try { localStorage.setItem("icons", JSON.stringify(m)); } catch (e) {} }
   }).catch(() => {});
+  document.addEventListener("click", (ev) => {
+    const im = ev.target.closest ? ev.target.closest("img") : null;
+    if (!im || im.closest("[onclick]") || im.closest("#detailScreen")) return;
+    const src = im.getAttribute("src") || "";
+    const m = src.match(/#sym=([A-Za-z0-9]+)/) || src.match(/\/api\/icon\/([A-Za-z0-9]+)/) || src.match(/\/icons\/([a-z0-9]+)@2x\.png/i);
+    if (!m) return;
+    ev.stopPropagation();
+    openCoinDetail(m[1].toUpperCase() + "USDT");
+  }, true);
   function coinIconUrl(symbol) {
     const ticker = symbol.replace("USDT", "").toLowerCase();
     const u = ICONS[ticker.toUpperCase()];
@@ -928,7 +937,7 @@
     loadEventPriceChart(e.symbol);
     loadSymbolFullDetail(e.symbol);
     if (window._eventChartInterval) clearInterval(window._eventChartInterval);
-    window._eventChartInterval = setInterval(() => loadEventPriceChart(e.symbol), 30000);
+    window._eventChartInterval = setInterval(() => loadEventPriceChart(e.symbol), 5000);
   }
 
   async function loadEventPriceChart(symbol) {
@@ -2178,9 +2187,10 @@
     if (chartRefreshInterval) clearInterval(chartRefreshInterval);
     chartRefreshInterval = setInterval(async () => {
       if (currentDetailSymbol !== symbol) return;
+      if (document.hidden) return;
       await loadKlines(symbol);
       renderChart();
-    }, 30000);
+    }, 5000);
   }
 
   function renderDetail(data) {
