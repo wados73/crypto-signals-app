@@ -2041,19 +2041,23 @@
     const el = document.getElementById("dossierList");
     el.innerHTML = `<div class="empty-state">Загрузка...</div>`;
     try {
-      const r = await fetch(`${DOSSIER_API}/api/dossiers`);
+      const r = await fetch(`${DOSSIER_API}/api/dossier-list`);
       const d = await r.json();
       if (!d.length) { el.innerHTML = `<div class="empty-state">Досье пока нет</div>`; return; }
-      el.innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">' + d.map(x => {
+      const tile = (x) => {
         const t = x.symbol.replace(/USDT$/, "");
         const rk = String(x.risk || "").toLowerCase();
         const c = rk.startsWith("выс") ? "high" : rk.startsWith("сред") ? "mid" : rk.startsWith("низ") ? "low" : "";
+        const chg = x.manual ? "" : `<div class="mp ${x.ch24 > 0 ? "up" : "down"}">${x.ch24 > 0 ? "+" : ""}${x.ch24}% за сутки</div>`;
         return `<div class="card mini" onclick="openDossierCoin('${dEsc(x.symbol)}')">
           <img class="mi" src="${coinIconUrl(x.symbol)}" onerror="iconFallback(this, '${dEsc(t)}')">
           <div class="mt">${dEsc(t)}</div>
-          <div class="mp ${c}">● ${dEsc(x.risk || "—")}</div>
+          <div class="mp ${c}">● ${dEsc(x.risk || "—")}</div>${chg}
         </div>`;
-      }).join("") + "</div>";
+      };
+      const grid = (a) => '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">' + a.map(tile).join("") + "</div>";
+      const man = d.filter((x) => x.manual), mov = d.filter((x) => !x.manual);
+      el.innerHTML = (man.length ? '<div class="section-title">Разобранные вручную</div>' + grid(man) : "") + (mov.length ? '<div class="section-title">В движении сейчас</div>' + grid(mov) : "");
     } catch (e) {
       el.innerHTML = `<div class="empty-state">Досье недоступно</div>`;
     }
