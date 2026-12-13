@@ -1839,7 +1839,11 @@
     try {
       const r = await fetch(`${DOSSIER_API}/api/coin/${symbol}/dossier`);
       if (currentDetailSymbol !== symbol) return;
-      if (r.status === 404) { await loadAutoDossier(symbol); return; }
+      if (r.status === 404) {
+        await loadAutoDossier(symbol);
+        if (currentDetailSymbol === symbol) el.insertAdjacentHTML("afterbegin", '<div class="pf-box"><b class="h">Ручного досье нет</b>Риск выше посчитан автоматически по правилам. Это не проверка на скам.</div>');
+        return;
+      }
       renderDossier(await r.json());
     } catch (e) {
       el.innerHTML = `<div class="empty-state">Досье недоступно</div>`;
@@ -1850,7 +1854,8 @@
     const v = d.verdict || {};
     const link = u => /^https?:\/\//.test(u || "") ? ` · <a href="${dEsc(u)}" target="_blank" rel="noopener">источник</a>` : "";
     const item = (a, b, c) => `<div class="signal-item"><div class="src">${dEsc(a)}</div><div class="detail">${dEsc(b)}</div>${c ? `<div class="time">${c}</div>` : ""}</div>`;
-    let h = `<div class="levels-box"><div class="row"><span class="label">Риск</span><span>${dEsc(v.risk || "—")}</span></div></div>`;
+    const rc = v.risk === "высокий" ? "high" : v.risk === "средний" ? "mid" : v.risk === "низкий" ? "low" : "";
+    let h = `<div class="pf-box"><b class="h">Ручное досье: риск <span class="pf-chip ${rc}">${dEsc(v.risk || "—")}</span></b>Разбор проекта по открытым источникам: что это, кто двигает цену, как себя вести. Оценка, а не гарантия.</div>`;
     if (v.summary) h += item("Вердикт", v.summary);
     if (v.who) h += item("Кто двигает", v.who);
     if (v.how) h += item("Как вести себя", v.how);
@@ -2057,7 +2062,8 @@
       };
       const grid = (a) => '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">' + a.map(tile).join("") + "</div>";
       const man = d.filter((x) => x.manual), mov = d.filter((x) => !x.manual);
-      el.innerHTML = (man.length ? '<div class="section-title">Разобранные вручную</div>' + grid(man) : "") + (mov.length ? '<div class="section-title">В движении сейчас</div>' + grid(mov) : "");
+      const why = '<div class="pf-box"><b class="h">Для чего досье</b>Проверка монеты перед входом: что за проект, кто двигает цену, какие риски. Часть монет разобрана вручную (вывод и факты с источниками), у остальных риск считается автоматически по возрасту листинга, обороту и резким движениям. Это не проверка на скам и не совет покупать.</div>';
+      el.innerHTML = why + (man.length ? '<div class="section-title">Разобранные вручную</div>' + grid(man) : "") + (mov.length ? '<div class="section-title">В движении сейчас</div>' + grid(mov) : "");
     } catch (e) {
       el.innerHTML = `<div class="empty-state">Досье недоступно</div>`;
     }
