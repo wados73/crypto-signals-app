@@ -286,6 +286,9 @@
 .quick-nav-row .quick-nav-btn.bank .icon-badge.i3d{background:radial-gradient(circle at 32% 22%,#f2cf73 0%,#E8A800 42%,#906800 100%);box-shadow:0 0 24px rgba(232,168,0,.6),0 4px 10px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.22),inset 0 -6px 10px rgba(0,0,0,.25)}
 .quick-nav-row .quick-nav-btn.outlook .icon-badge.i3d{background:radial-gradient(circle at 32% 22%,#7acad8 0%,#0E9FB8 42%,#096372 100%);box-shadow:0 0 24px rgba(14,159,184,.6),0 4px 10px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.22),inset 0 -6px 10px rgba(0,0,0,.25)}
 .quick-nav-row .quick-nav-btn.engine .icon-badge.i3d{background:radial-gradient(circle at 32% 22%,#aea9ff 0%,#6C63FF 42%,#433d9e 100%);box-shadow:0 0 24px rgba(108,99,255,.6),0 4px 10px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.22),inset 0 -6px 10px rgba(0,0,0,.25)}
+
+#catalystScreen > *:not(.header):not(#catCheck){display:none !important}
+#catCheck{padding:0 4px 16px}
 </style>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
@@ -312,7 +315,7 @@
   <div class="quick-nav-row">
     <button class="quick-nav-btn whale" onclick="openWhaleActivity()"><span class="icon-badge"><i class="ti ti-fish"></i></span>Киты<span class="count" id="whaleCount">···</span></button>
     <button class="quick-nav-btn volume-mcap" onclick="openVolumeMcapActivity()"><span class="icon-badge"><i class="ti ti-trending-up"></i></span>Пампы<span class="count" id="volumeMcapCount">···</span></button>
-    <button class="quick-nav-btn catalyst" onclick="openCatalystMonitor()"><span class="icon-badge"><i class="ti ti-target-arrow"></i></span>Катализатор<span class="count" id="catalystCount">···</span></button>
+    <button class="quick-nav-btn catalyst" onclick="openCatalystMonitor()"><span class="icon-badge"><i class="ti ti-target-arrow"></i></span>Проверка сигналов<span class="count" id="catalystCount">···</span></button>
     <button class="quick-nav-btn new-listing" onclick="openNewListings()"><span class="icon-badge"><i class="ti ti-sparkles"></i></span>Новые монеты<span class="count" id="newListingCount">···</span></button>
     <button class="quick-nav-btn arbitrage" onclick="openArbitrage()"><span class="icon-badge"><i class="ti ti-arrows-exchange"></i></span>Арбитраж<span class="count" id="arbitrageCount">···</span></button>
     <button class="quick-nav-btn top-movers" onclick="openTopMoversScreen()"><span class="icon-badge"><i class="ti ti-chart-bar"></i></span>Топ движения<span class="count" id="topMoversCount">···</span></button>
@@ -451,8 +454,9 @@
   <div id="catalystScreen" class="screen">
     <div class="header">
       <button class="back-btn" onclick="closeScreen('catalystScreen')"><i class="ti ti-arrow-left"></i></button>
-      <div class="detail-title"><i class="ti ti-target-arrow" style="margin-right:6px;"></i>Монитор катализаторов</div>
+      <div class="detail-title"><i class="ti ti-target-arrow" style="margin-right:6px;"></i>Проверка сигналов</div>
     </div>
+    <div id="catCheck"></div>
     <div id="catalystStats" style="margin:12px 0; padding:16px 18px; border-radius:22px; background:linear-gradient(135deg,#6D3DF5,#9B5CFF); color:#fff; font-size:13px; font-weight:600; box-shadow:0 10px 24px rgba(139,92,255,0.35);"></div>
     <div class="timeframe-toggle" id="catalystFilterToggle">
       <button data-filter="all" class="selected" onclick="setCatalystFilter('all', this)">Все</button>
@@ -2757,5 +2761,66 @@
 </script>
 <script>(function(){var I={"whale": "<linearGradient id=\"i3d_w1\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#a9d2ff\"/></linearGradient><linearGradient id=\"i3d_w2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#dff0ff\"/><stop offset=\"1\" stop-color=\"#7fb6ff\"/></linearGradient><path d=\"M3 26C3 16 12 10 23 10c8 0 14 4 17 11l5-6 1 10-6 1C38 33 31 38 22 38 11 38 3 33 3 26Z\" fill=\"url(#i3d_w1)\"/><path d=\"M7 29c7 4 22 5 32-2-2 7-9 11-18 11-8 0-13-4-14-9Z\" fill=\"url(#i3d_w2)\"/><circle cx=\"12\" cy=\"23\" r=\"2\" fill=\"#10307a\"/><circle cx=\"12.7\" cy=\"22.3\" r=\".7\" fill=\"#fff\"/><path d=\"M21 10c0-4-3-6-5-8M21 10c0-4 3-6 5-8\" stroke=\"#bfe3ff\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M2 42q4-3 8 0t8 0 8 0 8 0 8 0\" stroke=\"#fff\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" opacity=\".9\"/>", "volume-mcap": "<linearGradient id=\"i3d_r1\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#ffd7b5\"/></linearGradient><linearGradient id=\"i3d_r2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff35e\"/><stop offset=\"1\" stop-color=\"#ff7a1a\"/></linearGradient><path d=\"M18 31 24 46 30 31Z\" fill=\"url(#i3d_r2)\"/><path d=\"M21 31 24 40 27 31Z\" fill=\"#fff6b0\"/><path d=\"M16 25 6 36l11-3ZM32 25l10 11-11-3Z\" fill=\"#ff3d57\"/><path d=\"M24 2c8 6 11 17 8 29H16C13 19 16 8 24 2Z\" fill=\"url(#i3d_r1)\"/><path d=\"M24 2c3 2 5 5 7 9H17c2-4 4-7 7-9Z\" fill=\"#ff3d57\"/><circle cx=\"24\" cy=\"19\" r=\"5\" fill=\"#2b6cff\"/><circle cx=\"24\" cy=\"19\" r=\"5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\"/><circle cx=\"22.4\" cy=\"17.4\" r=\"1.4\" fill=\"#fff\" opacity=\".85\"/><path d=\"M5 14l2 0M6 13v2\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M40 8.8 Q40 12 43.2 12 Q40 12 40 15.2 Q40 12 36.8 12 Q40 12 40 8.8Z\" fill=\"#fff\"/>", "catalyst": "<circle cx=\"22\" cy=\"26\" r=\"18\" fill=\"#fff\"/><circle cx=\"22\" cy=\"26\" r=\"14\" fill=\"#ff3d57\"/><circle cx=\"22\" cy=\"26\" r=\"9.5\" fill=\"#fff\"/><circle cx=\"22\" cy=\"26\" r=\"5\" fill=\"#ff3d57\"/><path d=\"M22 26 40 8\" stroke=\"#3a2a1a\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M33 12l1-7 5 3M36 15l7-1-3-5\" stroke=\"#ffd34d\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M40 2l-2 5h3l-3 5\" stroke=\"#fff35e\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0\"/><path d=\"M7 5.6 Q7 9 10.4 9 Q7 9 7 12.4 Q7 9 3.6 9 Q7 9 7 5.6Z\" fill=\"#fff35e\"/>", "new-listing": "<linearGradient id=\"i3d_c1\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff6a8\"/><stop offset=\"1\" stop-color=\"#ffb300\"/></linearGradient><linearGradient id=\"i3d_c2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffe35a\"/><stop offset=\"1\" stop-color=\"#e08a00\"/></linearGradient><circle cx=\"22\" cy=\"27\" r=\"16\" fill=\"url(#i3d_c2)\"/><circle cx=\"22\" cy=\"27\" r=\"12.5\" fill=\"url(#i3d_c1)\"/><circle cx=\"22\" cy=\"27\" r=\"12.5\" fill=\"none\" stroke=\"#e08a00\" stroke-width=\"1.4\"/><path d=\"M22 19l2.6 5.2 5.7.8-4.1 4 1 5.7-5.2-2.7-5.2 2.7 1-5.7-4.1-4 5.7-.8Z\" fill=\"#fff\" stroke=\"#e08a00\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M39 4.5 Q39 10 44.5 10 Q39 10 39 15.5 Q39 10 33.5 10 Q39 10 39 4.5Z\" fill=\"#fff\"/><path d=\"M8 5 Q8 8 11 8 Q8 8 8 11 Q8 8 5 8 Q8 8 8 5Z\" fill=\"#fff\"/><path d=\"M42 27.4 Q42 30 44.6 30 Q42 30 42 32.6 Q42 30 39.4 30 Q42 30 42 27.4Z\" fill=\"#fff6a8\"/>", "arbitrage": "<linearGradient id=\"i3d_s1\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff6a8\"/><stop offset=\"1\" stop-color=\"#ffb300\"/></linearGradient><path d=\"M8 21A16 16 0 0 1 34 10\" stroke=\"#fff\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M36 3l3 12-12-2Z\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M40 27A16 16 0 0 1 14 38\" stroke=\"#fff\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\" opacity=\".92\"/><path d=\"M12 45l-3-12 12 2Z\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\"2\" stroke-linejoin=\"round\" opacity=\".92\"/><circle cx=\"24\" cy=\"24\" r=\"8\" fill=\"url(#i3d_s1)\"/><circle cx=\"24\" cy=\"24\" r=\"8\" fill=\"none\" stroke=\"#e08a00\" stroke-width=\"1.2\"/><path d=\"M20.5 22h7M20.5 26h7\" stroke=\"#b86a00\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>", "top-movers": "<linearGradient id=\"i3d_h1\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7cf0ff\"/><stop offset=\"1\" stop-color=\"#2b8cff\"/></linearGradient><linearGradient id=\"i3d_h2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#b6ffd0\"/><stop offset=\"1\" stop-color=\"#19c37d\"/></linearGradient><linearGradient id=\"i3d_h3\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffd1f4\"/><stop offset=\"1\" stop-color=\"#ff4fd0\"/></linearGradient><rect x=\"5\" y=\"28\" width=\"9\" height=\"16\" rx=\"2.5\" fill=\"url(#i3d_h1)\"/><rect x=\"19\" y=\"19\" width=\"9\" height=\"25\" rx=\"2.5\" fill=\"url(#i3d_h2)\"/><rect x=\"33\" y=\"9\" width=\"9\" height=\"35\" rx=\"2.5\" fill=\"url(#i3d_h3)\"/><path d=\"M6 21l12-9 9 5 12-13\" stroke=\"#fff35e\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M33 4h8v8Z\" fill=\"#fff35e\"/><path d=\"M8 5 Q8 8 11 8 Q8 8 8 11 Q8 8 5 8 Q8 8 8 5Z\" fill=\"#fff\"/>", "dossier": "<linearGradient id=\"i3d_f1\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffe36a\"/><stop offset=\"1\" stop-color=\"#ffa81f\"/></linearGradient><linearGradient id=\"i3d_f2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffd23f\"/><stop offset=\"1\" stop-color=\"#ff8a1f\"/></linearGradient><path d=\"M4 11h14l4 5h22v26H4Z\" fill=\"url(#i3d_f1)\"/><path d=\"M10 8h24v26H10Z\" fill=\"#fff\"/><path d=\"M14 14h16M14 19h16M14 24h10\" stroke=\"#9aa6cf\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M4 20h40l-3 22H7Z\" fill=\"url(#i3d_f2)\"/><circle cx=\"34\" cy=\"32\" r=\"7\" fill=\"#9be8ff\" fill-opacity=\".55\" stroke=\"#fff\" stroke-width=\"3.2\"/><path d=\"M39 37l6 6\" stroke=\"#fff\" stroke-width=\"4\" stroke-linecap=\"round\"/>", "bank": "<linearGradient id=\"i3d_b1\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#cfdcff\"/></linearGradient><linearGradient id=\"i3d_b2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff6a8\"/><stop offset=\"1\" stop-color=\"#ffb300\"/></linearGradient><path d=\"M3 19 24 7l21 12Z\" fill=\"url(#i3d_b1)\"/><rect x=\"6\" y=\"37\" width=\"36\" height=\"6\" rx=\"2\" fill=\"url(#i3d_b1)\"/><rect x=\"8\" y=\"22\" width=\"6\" height=\"14\" rx=\"1.5\" fill=\"#fff\"/><rect x=\"21\" y=\"22\" width=\"6\" height=\"14\" rx=\"1.5\" fill=\"#fff\"/><rect x=\"34\" y=\"22\" width=\"6\" height=\"14\" rx=\"1.5\" fill=\"#fff\"/><circle cx=\"24\" cy=\"14\" r=\"4.6\" fill=\"url(#i3d_b2)\" stroke=\"#e08a00\" stroke-width=\"1.2\"/><text x=\"24\" y=\"17\" text-anchor=\"middle\" font-size=\"7.5\" font-weight=\"800\" fill=\"#b86a00\" font-family=\"Arial,sans-serif\">$</text><path d=\"M42 4.8 Q42 8 45.2 8 Q42 8 42 11.2 Q42 8 38.8 8 Q42 8 42 4.8Z\" fill=\"#fff\"/>", "outlook": "<linearGradient id=\"i3d_l1\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fffbd0\"/><stop offset=\"1\" stop-color=\"#ffc400\"/></linearGradient><g stroke=\"#fff6a8\" stroke-width=\"2.6\" stroke-linecap=\"round\"><path d=\"M24 1v4M6 8l3 3M42 8l-3 3M2 22h4M46 22h-4\"/></g><path d=\"M24 6C16 6 10 12 10 20c0 5 3 8 5 11v4h18v-4c2-3 5-6 5-11 0-8-6-14-14-14Z\" fill=\"url(#i3d_l1)\"/><path d=\"M18 22c0-3 2-5 6-5s6 2 6 5M24 28V19\" stroke=\"#e08a00\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/><ellipse cx=\"18\" cy=\"14\" rx=\"3\" ry=\"5\" fill=\"#fff\" opacity=\".6\" transform=\"rotate(25 18 14)\"/><rect x=\"16\" y=\"36\" width=\"16\" height=\"4\" rx=\"2\" fill=\"#c9d3ea\"/><rect x=\"18\" y=\"41\" width=\"12\" height=\"4\" rx=\"2\" fill=\"#9aa8c9\"/>", "engine": "<linearGradient id=\"i3d_e1\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#b9c4ff\"/></linearGradient><circle cx=\"24\" cy=\"24\" r=\"16\" fill=\"none\" stroke=\"#dfe4ff\" stroke-width=\"7\" stroke-dasharray=\"5.2 5.2\"/><circle cx=\"24\" cy=\"24\" r=\"12.5\" fill=\"url(#i3d_e1)\"/><circle cx=\"24\" cy=\"24\" r=\"12.5\" fill=\"none\" stroke=\"#8f9cff\" stroke-width=\"1.4\"/><circle cx=\"24\" cy=\"24\" r=\"5.5\" fill=\"#6C63FF\"/><circle cx=\"22.4\" cy=\"22.4\" r=\"1.6\" fill=\"#fff\" opacity=\".8\"/><path d=\"M40 5.6 Q40 9 43.4 9 Q40 9 40 12.4 Q40 9 36.6 9 Q40 9 40 5.6Z\" fill=\"#fff\"/>"};
 for(var k in I){var b=document.querySelector(".quick-nav-row .quick-nav-btn."+k+" .icon-badge");if(b){b.className="icon-badge i3d";b.innerHTML='<svg viewBox="0 0 48 48" width="42" height="42">'+I[k]+'</svg>';}}})();</script>
+<script>(function () {
+  var pc = function (x) { return x == null ? "—" : String(x).replace(".", ","); };
+  var vc = function (v) { return v === "лучше случайного" ? "low" : v === "слабое преимущество, мало данных" ? "mid" : "high"; };
+  var SRC = { divergence: "Дивергенция (divergence)", macd: "MACD" };
+  window.openCatalystMonitor = function () {
+    try { tg.HapticFeedback.impactOccurred("light"); } catch (e) {}
+    document.getElementById("catalystScreen").classList.add("open");
+    loadCatCheck();
+  };
+  async function fetchCheck() {
+    return await (await fetch(DOSSIER_API + "/api/catalyst-check")).json();
+  }
+  window.loadCatCheck = async function () {
+    var el = document.getElementById("catCheck");
+    if (!el) return;
+    el.innerHTML = '<div class="empty-state">Загрузка...</div>';
+    try {
+      var d = await fetchCheck(), t = d.total, b = d.baseline;
+      var h = '<div class="pf-box"><b class="h">Что это</b>После каждого сигнала (дивергенция, MACD) система 24 часа смотрит, поднимется ли цена на 15% и больше. Так мы проверяем, предсказывают ли сигналы взлёты или это совпадение.</div>';
+      h += '<div class="pf-box"><b class="h">Итог</b>';
+      h += '<div style="display:flex;gap:10px;margin:6px 0 8px;"><div style="flex:1;text-align:center;"><div style="font-size:26px;font-weight:800;">' + pc(t.pct) + '%</div><div style="font-size:12px;color:var(--text-dim);">наши сигналы</div></div>';
+      h += '<div style="flex:1;text-align:center;"><div style="font-size:26px;font-weight:800;">' + (b ? pc(b.pct) + "%" : "—") + '</div><div style="font-size:12px;color:var(--text-dim);">случайный вход</div></div></div>';
+      h += '<span class="pf-chip ' + vc(t.verdict) + '">' + dEsc(t.verdict || "нет данных") + "</span><br>";
+      h += (t.verdict === "лучше случайного" ? "Сигналы заметно лучше случайного входа, стоит присмотреться." : t.verdict === "почти не лучше случайного" ? "Сейчас эти сигналы не дают преимущества: не стоит входить в сделки только по ним." : "Небольшое преимущество, данных пока мало для вывода.");
+      h += '<br><span style="color:var(--text-dim);font-size:12px;">Проверено сигналов: ' + (t.hit + t.miss) + ", взлёт был " + t.hit + (b ? ". Случайная база: " + b.n + " входов на " + b.coins + " монетах, обновляется раз в сутки." : ".") + "</span></div>";
+      h += '<div class="section-title">По источникам</div>';
+      d.sources.forEach(function (s) {
+        h += '<div class="pf-box"><b class="h">' + dEsc(SRC[s.source] || s.source) + ' <span class="pf-chip ' + vc(s.verdict) + '">' + dEsc(s.verdict || "—") + "</span></b>Взлёт после " + pc(s.pct) + "% сигналов (" + s.hit + " из " + (s.hit + s.miss) + ")" + (s.avg_hit ? ", если взлёт был, то в среднем +" + pc(s.avg_hit) + "%" : "") + ". Проверяется сейчас: " + s.pending + ".</div>";
+      });
+      if (d.pending.length) {
+        h += '<div class="section-title">Проверяются сейчас</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">' + d.pending.map(function (x) {
+          var tk = x.symbol.replace("USDT", "");
+          return '<div class="card mini" onclick="openCoinDetail(\'' + dEsc(x.symbol) + '\')"><img class="mi" src="' + coinIconUrl(x.symbol) + '" onerror="iconFallback(this, \'' + dEsc(tk) + '\')"><div class="mt">' + dEsc(tk) + '</div><div class="mp ' + (x.move > 0 ? "up" : "neutral") + '">' + (x.move > 0 ? "+" : "") + pc(x.move) + "%</div></div>";
+        }).join("") + "</div>";
+      }
+      if (d.hits.length) {
+        h += '<div class="section-title">Последние взлёты</div>' + d.hits.map(function (x) {
+          return '<div class="pf-box" onclick="openCoinDetail(\'' + dEsc(x.symbol) + '\')"><b class="h">' + dEsc(x.symbol.replace("USDT", "")) + " +" + pc(x.move) + "%</b>За " + pc(x.hours) + " ч после сигнала «" + dEsc(SRC[x.source] || x.source) + "»</div>";
+        }).join("");
+      }
+      el.innerHTML = h;
+    } catch (e) { el.innerHTML = '<div class="empty-state">Проверка недоступна</div>'; }
+  };
+  async function tileText() {
+    var c = document.getElementById("catalystCount");
+    if (!c) return;
+    try {
+      var d = await fetchCheck();
+      var txt = d.total.pct != null && d.baseline ? pc(d.total.pct) + "% против " + pc(d.baseline.pct) + "% случ." : "нет данных";
+      window._catTxt = txt;
+      if (c.textContent !== txt) c.textContent = txt;
+      if (!window._catObs) {
+        window._catObs = new MutationObserver(function () { if (window._catTxt && c.textContent !== window._catTxt) c.textContent = window._catTxt; });
+        window._catObs.observe(c, { childList: true, characterData: true, subtree: true });
+      }
+    } catch (e) {}
+  }
+  tileText();
+  setInterval(tileText, 300000);
+})();
+</script>
 </body>
 </html>
