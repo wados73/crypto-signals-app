@@ -2868,5 +2868,46 @@ function anRender(d){
   return h+cs.map(function(c){return '<div class="an2"><div class="an2-hd"><div class="an2-ic"><i class="ti '+(AN_IC[c.icon]||'ti-info-circle')+'"></i></div><div class="an2-n">'+dEsc(c.title)+'</div></div><div class="an2-f">'+dEsc(c.text)+'</div>'+(c.why?'<div class="an2-why">'+dEsc(c.why)+'</div>':'')+'</div>';}).join("");
 }
 </script>
+<script>(function () {
+  var LANG = "ru"; try { LANG = localStorage.getItem("lang") || "ru"; } catch (e) {}
+  if (LANG !== "en") return;
+  var CY = /[А-Яа-яЁёІіЇїЄєҐґ]/, mem = {}, pend = {}, fail = {}, timer = 0;
+  try { mem = JSON.parse(localStorage.getItem("trc") || "{}"); } catch (e) {}
+  function take(n) {
+    if (n.nodeType === 3) {
+      var p = n.parentNode;
+      if (!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.tagName) || !CY.test(n.nodeValue)) return;
+      var k = n.nodeValue.trim();
+      if (!k || k.length > 300) return;
+      if (mem[k]) { n.nodeValue = n.nodeValue.replace(k, mem[k]); return; }
+      if (fail[k] && Date.now() - fail[k] < 60000) return;
+      (pend[k] = pend[k] || []).push(n);
+      if (!timer) timer = setTimeout(flush, 500);
+    } else if (n.nodeType === 1 && !/^(SCRIPT|STYLE)$/.test(n.tagName)) {
+      n.childNodes.forEach(take);
+    }
+  }
+  async function flush() {
+    timer = 0;
+    var ks = Object.keys(pend).slice(0, 40);
+    if (!ks.length) return;
+    var batch = ks.map(function (k) { var v = pend[k]; delete pend[k]; return [k, v]; });
+    try {
+      var r = await fetch(DOSSIER_API + "/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texts: ks }) });
+      var m = (await r.json()).map || {};
+      batch.forEach(function (b) {
+        var e = m[b[0]];
+        if (e) { mem[b[0]] = e; b[1].forEach(function (n) { if (n.parentNode && n.nodeValue.indexOf(b[0]) >= 0) n.nodeValue = n.nodeValue.replace(b[0], e); }); }
+        else fail[b[0]] = Date.now();
+      });
+      try { var s = JSON.stringify(mem); if (s.length < 400000) localStorage.setItem("trc", s); } catch (e) {}
+    } catch (e) { batch.forEach(function (b) { fail[b[0]] = Date.now(); }); }
+    if (Object.keys(pend).length && !timer) timer = setTimeout(flush, 500);
+  }
+  new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === "characterData") take(m.target); else m.addedNodes.forEach(take); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  setTimeout(function () { take(document.body); }, 800);
+  setInterval(function () { take(document.body); }, 4000);
+})();
+</script>
 </body>
 </html>
