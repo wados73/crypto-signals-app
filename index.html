@@ -1752,7 +1752,7 @@
 
   async function loadGeneralNews() {
     try {
-      const resp = await fetch(`${API_BASE}/api/news/latest`);
+      const resp = await fetch(`${DOSSIER_API}/api/news-feed`);
       const data = await resp.json();
       const el = document.getElementById("newsFeedScroll");
       if (!data.news || data.news.length === 0) {
@@ -2427,7 +2427,7 @@
 
   async function loadNews(symbol) {
     try {
-      const resp = await fetch(`${API_BASE}/api/coins/${symbol}/news`);
+      const resp = await fetch(`${DOSSIER_API}/api/coin/${symbol}/news-local`);
       const data = await resp.json();
       const el = document.getElementById("newsSection");
       if (!data.news || data.news.length === 0) {
