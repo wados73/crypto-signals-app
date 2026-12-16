@@ -1915,7 +1915,15 @@
       if (currentDetailSymbol !== symbol) return;
       const base = x => String(x || "").toUpperCase().replace("USDT", "");
       const L = (d.signals || []).filter(x => base(x.symbol) === base(symbol));
-      el.innerHTML = L.length ? L.map(x => `<div class="feed-item"><div class="top-row"><span class="symbol">${dirIcon(x)} ${x.symbol}</span><span class="time">${timeAgo(x.created_at)}</span></div><div class="detail ${dirCls(x)}">${x.detail}</div></div>`).join("") : '<div class="empty-state">Китов по этой монете за последнее время не видно</div>';
+      el.innerHTML = L.length ? '<div class="wh-grid">' + L.map(x => {
+        let ix = 0;
+        if (typeof _whaleSignalsCache !== "undefined") {
+          ix = _whaleSignalsCache.findIndex(z => x.id != null && z.id === x.id);
+          if (ix < 0) { _whaleSignalsCache.push(x); ix = _whaleSignalsCache.length - 1; }
+        }
+        const t = x.symbol.replace("USDT", ""), ex = detectExchange(x.source, x.detail || ""), dd = whDir(x);
+        return `<div class="wh-tile ${dd}" onclick="openEventDetail(${ix})"><div class="wh-logo"><img class="coin" src="${coinIconUrl(x.symbol)}" onerror="iconFallback(this, '${t}', false)">${whExLogo(ex)}</div><div class="wh-sym">${t}</div><div class="wh-arr ${dd}">${whArrow(x)} ${whAmount(x)}</div><div class="wh-time">${timeAgo(x.created_at)}</div></div>`;
+      }).join("") + '</div>' : '<div class="empty-state">Китов по монете нет</div>';
     } catch (e) { el.innerHTML = '<div class="empty-state">Не удалось загрузить</div>'; }
   }
   async function loadDossier(symbol) {
