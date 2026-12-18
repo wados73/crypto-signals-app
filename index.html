@@ -2861,11 +2861,20 @@
   if (LANG !== "en") return;
   const keys = Object.keys(EN).filter(k => k.length >= 4).sort((a, b) => b.length - a.length);
   const CY = /[А-Яа-яЁё]/;
+  function rep(t, x, y) {
+    let out = "", p = 0, i;
+    while ((i = t.indexOf(x, p)) >= 0) {
+      const bf = i > 0 ? t[i - 1] : "", af = t[i + x.length] || "";
+      out += t.slice(p, i) + ((CY.test(bf) || CY.test(af)) ? x : y);
+      p = i + x.length;
+    }
+    return out + t.slice(p);
+  }
   function tr(t) {
     if (!CY.test(t)) return t;
     const k = t.trim();
     if (EN[k] !== undefined) return t.replace(k, EN[k]);
-    for (const x of keys) { if (t.includes(x)) t = t.split(x).join(EN[x]); }
+    for (const x of keys) { if (t.includes(x)) t = rep(t, x, EN[x]); }
     return t;
   }
   function fix(n) {
@@ -2932,7 +2941,7 @@ for(var k in I){var b=document.querySelector(".quick-nav-row .quick-nav-btn."+k+
     if (!c) return;
     try {
       var d = await fetchCheck();
-      var txt = d.total.pct != null && d.baseline ? pc(d.total.pct) + "% против " + pc(d.baseline.pct) + "% случ." : "нет данных";
+      var en = false; try { en = localStorage.getItem("lang") === "en"; } catch (e) {} var txt = d.total.pct != null && d.baseline ? pc(d.total.pct) + (en ? "% vs " : "% против ") + pc(d.baseline.pct) + (en ? "% random" : "% случ.") : (en ? "no data" : "нет данных");
       window._catTxt = txt;
       if (c.textContent !== txt) c.textContent = txt;
       if (!window._catObs) {
