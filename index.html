@@ -2861,20 +2861,11 @@
   if (LANG !== "en") return;
   const keys = Object.keys(EN).filter(k => k.length >= 4).sort((a, b) => b.length - a.length);
   const CY = /[А-Яа-яЁё]/;
-  function rep(t, x, y) {
-    let out = "", p = 0, i;
-    while ((i = t.indexOf(x, p)) >= 0) {
-      const bf = i > 0 ? t[i - 1] : "", af = t[i + x.length] || "";
-      out += t.slice(p, i) + ((CY.test(bf) || CY.test(af)) ? x : y);
-      p = i + x.length;
-    }
-    return out + t.slice(p);
-  }
   function tr(t) {
     if (!CY.test(t)) return t;
     const k = t.trim();
     if (EN[k] !== undefined) return t.replace(k, EN[k]);
-    for (const x of keys) { if (t.includes(x)) t = rep(t, x, EN[x]); }
+    for (const x of keys) { if (t.includes(x)) t = t.split(x).join(EN[x]); }
     return t;
   }
   function fix(n) {
@@ -2976,7 +2967,7 @@ function anRender(d){
       if (!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.tagName) || !CY.test(n.nodeValue)) return;
       var k = n.nodeValue.trim();
       if (!k || k.length > 300) return;
-      if (mem[k]) { if (mem[k] !== k) n.nodeValue = n.nodeValue.replace(k, mem[k]); return; }
+      if (mem[k]) { n.nodeValue = n.nodeValue.replace(k, mem[k]); return; }
       if (fail[k] && Date.now() - fail[k] < 60000) return;
       (pend[k] = pend[k] || []).push(n);
       if (!timer) timer = setTimeout(flush, 500);
@@ -2994,7 +2985,7 @@ function anRender(d){
       var m = (await r.json()).map || {};
       batch.forEach(function (b) {
         var e = m[b[0]];
-        if (e) { mem[b[0]] = e; if (e !== b[0]) b[1].forEach(function (n) { if (n.parentNode && n.nodeValue.indexOf(b[0]) >= 0) n.nodeValue = n.nodeValue.replace(b[0], e); }); }
+        if (e) { mem[b[0]] = e; b[1].forEach(function (n) { if (n.parentNode && n.nodeValue.indexOf(b[0]) >= 0) n.nodeValue = n.nodeValue.replace(b[0], e); }); }
         else fail[b[0]] = Date.now();
       });
       try { var s = JSON.stringify(mem); if (s.length < 400000) localStorage.setItem("trc", s); } catch (e) {}
