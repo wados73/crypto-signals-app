@@ -2541,6 +2541,31 @@
   }
 
   async function loadExchanges(symbol) {
+    const el = document.getElementById("exchangesSection");
+    try {
+      const base = String(symbol).replace("USDT", "");
+      const [a, b] = await Promise.all([
+        fetch(`${API_BASE}/api/coins/${symbol}/exchanges`).then(r => r.json()).catch(() => ({})),
+        fetch(`${DOSSIER_API}/api/coin/${base}/ex-prices`).then(r => r.json()).catch(() => ({}))
+      ]);
+      const m = {};
+      (a.exchanges || []).forEach(x => { if (x.price > 0) m[x.name] = { name: x.name, price: Number(x.price), kind: "spot" }; });
+      const best = {};
+      (b.items || []).forEach(x => { if (!best[x.ex] || (x.vol || 0) > (best[x.ex].vol || 0)) best[x.ex] = x; });
+      Object.keys(best).forEach(k => { if (!m[k]) m[k] = { name: k, price: best[k].price, kind: best[k].kind }; });
+      const L = Object.values(m).sort((p, q) => p.price - q.price);
+      if (!L.length) { el.innerHTML = '<div class="empty-state">Не найдено</div>'; return; }
+      const lo = L.filter(x => x.kind === "spot")[0] || L[0];
+      el.innerHTML = '<div class="ex-grid">' + L.map(x => {
+        const info = exchangeInfo(x.name);
+        const dt = x === lo ? "дешевле всех" : `+${((x.price / lo.price - 1) * 100).toFixed(2)}%`;
+        return `<div class="ex-tile${x === lo ? " best" : ""}"><div class="ex-logo"><img src="${info.iconUrl}" onerror="this.style.display='none'"></div><div class="ex-name">${dEsc(x.name)}${x.kind === "perp" ? " · перп." : ""}</div><div class="ex-price">$${x.price}</div><div class="ex-diff">${dt}</div></div>`;
+      }).join("") + "</div>";
+    } catch (e) {
+      el.innerHTML = '<div class="empty-state">Не удалось загрузить</div>';
+    }
+  }
+  async function loadExchangesOld(symbol) {
     try {
       const resp = await fetch(`${API_BASE}/api/coins/${symbol}/exchanges`);
       const data = await resp.json();
