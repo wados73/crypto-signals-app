@@ -1498,6 +1498,21 @@
   }
 
   async function loadNewListings() {
+    await loadNewListingsBin();
+    try {
+      const el = document.getElementById("newListingsList");
+      let bx = document.getElementById("exListBox");
+      if (!bx) { bx = document.createElement("div"); bx.id = "exListBox"; el.insertAdjacentElement("afterend", bx); }
+      const d = await (await fetch(DOSSIER_API + "/api/ex-listings")).json();
+      const it = d.items || [];
+      const ag = (t) => { const m = Math.max(1, Math.round((Date.now() / 1000 - t) / 60)); return m < 60 ? m + " мин назад" : m < 1440 ? Math.round(m / 60) + " ч назад" : Math.round(m / 1440) + " дн назад"; };
+      let h = '<div class="section-title">На других биржах</div>';
+      if (!it.length) h += `<div class="empty-state">Следим за ${(d.watching || []).length} биржами: ${(d.watching || []).join(", ")}. Новых монет пока не было</div>`;
+      else h += '<div class="sc-grid">' + it.map(x => `<div class="sc-tile sc-coin"><div class="wh-logo"><img class="coin" src="${coinIconUrl(x.base + 'USDT')}" onerror="iconFallback(this, '${x.base}', false)"><img class="ex" src="${exchangeInfo(x.ex).iconUrl}" onerror="this.style.display='none'"></div><div class="sc-sym">${dEsc(x.base)}</div><div class="wh-arr neutral">${x.price != null ? '$' + x.price : ''}</div><div class="wh-time">${dEsc(x.ex)} · ${ag(x.ts)}</div></div>`).join("") + "</div>";
+      bx.innerHTML = h;
+    } catch (e) {}
+  }
+  async function loadNewListingsBin() {
     try {
       const resp = await fetch(`${API_BASE}/api/coins/new-listings?limit=30`);
       const data = await resp.json();
