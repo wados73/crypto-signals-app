@@ -2382,7 +2382,14 @@
     }, 5000);
   }
 
+  function tfNote() {
+    let nt = document.getElementById("tfNote");
+    if (!nt) { nt = document.createElement("div"); nt.id = "tfNote"; const pr = document.getElementById("detailPrice"); pr.parentNode.insertBefore(nt, pr.nextSibling); }
+    const b = String(currentDetailSymbol || "").replace("USDT", "");
+    nt.innerHTML = (_tfMap && Object.prototype.hasOwnProperty.call(_tfMap, b)) ? '<div class="pf-box"><b class="h">Не криптовалюта</b>Это акция, фонд или сырьё. Контракт на Binance повторяет цену биржевого актива: у него нет токена и блокчейна.</div>' : "";
+  }
   function renderDetail(data) {
+    tfLoad().then(tfNote);
     const coin = data.coin;
     document.getElementById("detailPrice").textContent =
       `$${coin.price ?? '—'}  (${coin.price_change_24h_pct != null ? coin.price_change_24h_pct.toFixed(2) + '%' : '—'} за 24ч)`;
