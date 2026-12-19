@@ -2464,7 +2464,10 @@
     const box = document.getElementById("coinLinksBox");
     box.innerHTML = '<div class="empty-state ld">Загрузка...</div>';
     try {
+      let own = null;
+      try { const o = await (await fetch(DOSSIER_API + "/api/coin/" + t + "/links")).json(); if (o && Object.keys(o).length) own = o; } catch (e) {}
       let d = _cgCache[t];
+      if (!d && own) d = {links: {homepage: [own.site], twitter_screen_name: (own.x || "").replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//, ""), telegram_channel_identifier: (own.telegram || "").replace(/^https?:\/\/t\.me\//, ""), repos_url: {github: [own.github]}, subreddit_url: own.reddit, chat_url: [own.discord]}};
       if (!d) {
         const sr = await (await fetch("https://api.coingecko.com/api/v3/search?query=" + encodeURIComponent(t))).json();
         const c = (sr.coins || []).filter(x => (x.symbol || "").toUpperCase() === t).sort((a, b) => (a.market_cap_rank || 1e9) - (b.market_cap_rank || 1e9))[0];
