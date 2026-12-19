@@ -2172,13 +2172,23 @@
     const cl = c > 0 ? "up" : c < 0 ? "down" : "";
     return `<span class="sc-chg ${cl}">${c > 0 ? "+" : ""}${c.toFixed(1).replace(".", ",")}%</span>`;
   }
+  let _tfMap = null;
+  async function tfLoad() { if (_tfMap) return; try { _tfMap = await (await fetch(DOSSIER_API + "/api/tradfi")).json(); } catch (e) { _tfMap = {}; } }
+  function secImg(sec, s) {
+    if (sec === "tradfi") {
+      const d = (_tfMap || {})[s];
+      const src = d ? "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://" + d + "&size=64" : DOSSIER_API + "/api/icon/__none__";
+      return `<img class="coin" src="${src}" onerror="iconFallback(this, '${s}', false)">`;
+    }
+    return `<img class="coin" src="${coinIconUrl(s + 'USDT')}" onerror="iconFallback(this, '${s}', false)">`;
+  }
   async function openSectors() {
     document.getElementById("sectorsScreen").classList.add("open");
     const el = document.getElementById("sectorsList");
     try {
-      const S = await loadSectors(true);
+      const S = await loadSectors(true); await tfLoad();
       el.innerHTML = '<div class="sc-grid">' + S.map((x, i) => {
-        const top = x.coins.slice(0, 3).map(c => `<img class="coin" src="${coinIconUrl(c.s + 'USDT')}" onerror="iconFallback(this, '${c.s}', false)">`).join("");
+        const top = x.coins.slice(0, 3).map(c => secImg(x.id, c.s)).join("");
         return `<div class="sc-tile" onclick="openSector(${i})"><div class="sc-ico">${top}</div><div class="sc-name">${dEsc(x.title)}</div>${secChg(x.chg)}<div class="sc-n">${x.n} монет</div></div>`;
       }).join("") + "</div>";
     } catch (e) { el.innerHTML = '<div class="empty-state">Не удалось загрузить</div>'; }
@@ -2188,7 +2198,7 @@
     if (!x) return;
     document.getElementById("sectorDetailScreen").classList.add("open");
     document.getElementById("sectorDetailTitle").textContent = x.title;
-    document.getElementById("sectorDetailBody").innerHTML = `<div class="pf-box"><b class="h">Что это</b>${dEsc(x.desc)}</div><div class="section-title">Монеты · ${x.n} ${secChg(x.chg)}</div><div class="sc-grid">` + x.coins.map(c => `<div class="sc-tile sc-coin" onclick="openCoinDetail('${c.s}USDT')"><img class="coin" src="${coinIconUrl(c.s + 'USDT')}" onerror="iconFallback(this, '${c.s}', false)"><div class="sc-sym">${dEsc(c.s)}</div>${secChg(c.chg)}</div>`).join("") + "</div>";
+    document.getElementById("sectorDetailBody").innerHTML = `<div class="pf-box"><b class="h">Что это</b>${dEsc(x.desc)}</div><div class="section-title">Монеты · ${x.n} ${secChg(x.chg)}</div><div class="sc-grid">` + x.coins.map(c => `<div class="sc-tile sc-coin" onclick="openCoinDetail('${c.s}USDT')">${secImg(x.id, c.s)}<div class="sc-sym">${dEsc(c.s)}</div>${secChg(c.chg)}</div>`).join("") + "</div>";
   }
   setTimeout(() => { loadSectors(false).then(S => { const e = document.getElementById("sectorsCount"); if (e) e.textContent = S.length + " групп"; }).catch(() => {}); }, 800);
   async function openOutlookFeed() {
