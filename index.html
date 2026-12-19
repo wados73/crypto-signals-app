@@ -2174,9 +2174,23 @@
   }
   let _tfMap = null;
   async function tfLoad() { if (_tfMap) return; try { _tfMap = await (await fetch(DOSSIER_API + "/api/tradfi")).json(); } catch (e) { _tfMap = {}; } }
+  const TF_ICO = {
+    xau: ["#ffe27a", "#d49a00", "#5a3d00", "Au"], xag: ["#f4f6fa", "#98a2b3", "#3b4454", "Ag"],
+    cu: ["#ffb27a", "#b8561a", "#fff", "Cu"], pt: ["#eef2f7", "#8693a6", "#2f3a4a", "Pt"],
+    pd: ["#e2e8ef", "#7a879a", "#2f3a4a", "Pd"], fx: ["#7be0a0", "#1f9d55", "#fff", "$"],
+    oil: ["#4b4b58", "#14141b", "#fff", "M24 8C24 8 14 21 14 28a10 10 0 0 0 20 0C34 21 24 8 24 8z"],
+    gas: ["#5fb0ff", "#1d5fd1", "#fff", "M24 7C26 15 33 18 33 27a9 9 0 0 1-18 0C15 22 19 20 20 16C22 19 23 21 24 21C24 15 22 12 24 7z"]
+  };
+  function tfSvg(k) {
+    const c = TF_ICO[k] || TF_ICO.fx;
+    const inner = c[3].length > 3 ? `<path d='${c[3]}' fill='${c[2]}'/>` : `<text x='24' y='31' font-size='20' font-weight='700' text-anchor='middle' fill='${c[2]}' font-family='sans-serif'>${c[3]}</text>`;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${c[0]}'/><stop offset='1' stop-color='${c[1]}'/></linearGradient></defs><circle cx='24' cy='24' r='23' fill='url(#g)'/>${inner}</svg>`;
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  }
   function secImg(sec, s) {
     if (sec === "tradfi") {
       const d = (_tfMap || {})[s];
+      if (d && d[0] === "@") return `<img class="coin" src="${tfSvg(d.slice(1))}">`;
       const src = d ? "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://" + d + "&size=64" : DOSSIER_API + "/api/icon/__none__";
       return `<img class="coin" src="${src}" onerror="iconFallback(this, '${s}', false)">`;
     }
