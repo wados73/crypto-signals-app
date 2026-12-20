@@ -572,7 +572,10 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
       <button class="back-btn" onclick="closeScreen('volumeMcapScreen')"><i class="ti ti-arrow-left"></i></button>
       <div class="detail-title"><i class="ti ti-trending-up" style="margin-right:6px;"></i>Аномальный объём/капа</div>
     </div>
+    <div class="section-title">Объём/капа</div>
     <div id="volumeMcapList"><div class="empty-state ld">Загрузка...</div></div>
+    <div class="section-title">Скачок объёма</div>
+    <div id="volumeSpikeList"></div>
   </div>
 
   
@@ -1404,9 +1407,12 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
 
   async function loadVolumeMcapActivity() {
     try {
-      const resp = await fetch(`${API_BASE}/api/signals/volume-mcap-activity?limit=50`);
-      const data = await resp.json();
-      _volumeMcapCache = data.signals || [];
+      const [a, b] = await Promise.all([
+        fetch(`${API_BASE}/api/signals/volume-mcap-activity?limit=50`).then(r => r.json()),
+        fetch(`${API_BASE}/api/signals/volume-spike-activity?limit=150`).then(r => r.json()).catch(() => ({}))
+      ]);
+      _volumeMcapCache = a.signals || [];
+      _volumeSpikeCache = b.signals || [];
       renderVolumeMcapFeed();
     } catch (e) {
       document.getElementById("volumeMcapList").innerHTML = '<div class="empty-state">Не удалось загрузить</div>';
@@ -1418,33 +1424,29 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
   function dirCls(x) { return INFO_SRC.has(x.source) ? "neutral" : x.direction; }
   function vmRatio(s) {
     const m = (s.detail || "").match(/(\d+(?:[.,]\d+)?)\s?(%|x|×|раз)/i);
-    return m ? m[1] + (m[2] === "%" ? "%" : "×") : "";
+    if (m) return m[1] + (m[2] === "%" ? "%" : "×"); const k = (s.detail || "").match(/=\s*(\d+(?:[.,]\d+)?)/); return k ? k[1] : "";
   }
-  function renderVolumeMcapFeed() {
-    const el = document.getElementById("volumeMcapList");
-    if (_volumeMcapCache.length === 0) {
-      el.innerHTML = '<div class="empty-state">Сигналов пока нет</div>';
-      return;
-    }
+  var _volumeSpikeCache = [];
+  function vmGrid(cache, open) {
     const g = {}, order = [];
-    _volumeMcapCache.forEach((s, i) => {
-      if (!g[s.symbol]) { g[s.symbol] = { i: i, n: 0 }; order.push(s.symbol); }
-      g[s.symbol].n++;
-    });
-    const ago = (iso) => {
-      const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-      return m < 60 ? m + " мин назад" : Math.round(m / 60) + " ч назад";
-    };
-    el.innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">' + order.map(sym => {
-      const x = g[sym], s = _volumeMcapCache[x.i];
-      const t = sym.replace("USDT", "");
-      return `<div class="card mini" onclick="openVmDetail(${x.i})">
+    cache.forEach((s, i) => { if (!g[s.symbol]) { g[s.symbol] = { i: i, n: 0 }; order.push(s.symbol); } g[s.symbol].n++; });
+    const ago = (iso) => { const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000)); return m < 60 ? m + " мин назад" : Math.round(m / 60) + " ч назад"; };
+    return '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">' + order.map(sym => {
+      const x = g[sym], s = cache[x.i], t = sym.replace("USDT", "");
+      return `<div class="card mini" onclick="${open}(${x.i})">
         <img class="mi" src="${coinIconUrl(sym)}" onerror="iconFallback(this, '${t}')">
         <div class="mt">${t}</div>
-        <div class="mp neutral">● ${vmRatio(s)}</div>
+        <div class="mp ${dirCls(s)}">${dirIcon(s)} ${vmRatio(s)}</div>
         <div class="mp neutral" style="font-size:11px;opacity:.7;">${ago(s.created_at)}${x.n > 1 ? " · ×" + x.n : ""}</div>
       </div>`;
     }).join("") + "</div>";
+  }
+  function openSpDetail(i) { const o = _volumeMcapCache; _volumeMcapCache = _volumeSpikeCache; try { openVmDetail(i); } finally { _volumeMcapCache = o; } }
+  function renderVolumeMcapFeed() {
+    const el = document.getElementById("volumeMcapList");
+    el.innerHTML = _volumeMcapCache.length ? vmGrid(_volumeMcapCache, "openVmDetail") : '<div class="empty-state">Сигналов пока нет</div>';
+    const sp = document.getElementById("volumeSpikeList");
+    if (sp) sp.innerHTML = _volumeSpikeCache.length ? vmGrid(_volumeSpikeCache, "openSpDetail") : '<div class="empty-state">Сигналов пока нет</div>';
   }
   function openVmDetail(i) {
     const s = _volumeMcapCache[i];
