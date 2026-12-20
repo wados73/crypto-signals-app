@@ -418,7 +418,7 @@
   <div class="quick-nav-row">
     <button class="quick-nav-btn whale" onclick="openWhaleActivity()"><span class="icon-badge"><i class="ti ti-fish"></i></span>Киты<span class="count" id="whaleCount">···</span></button>
     <button class="quick-nav-btn volume-mcap" onclick="openVolumeMcapActivity()"><span class="icon-badge"><i class="ti ti-trending-up"></i></span>Пампы<span class="count" id="volumeMcapCount">···</span></button>
-    <button class="quick-nav-btn catalyst" onclick="openCatalystMonitor()"><span class="icon-badge"><i class="ti ti-target-arrow"></i></span>Проверка сигналов<span class="count" id="catalystCount">···</span></button>
+    <button class="quick-nav-btn catalyst" onclick="openCatalystMonitor()"><span class="icon-badge"><i class="ti ti-target-arrow"></i></span>Проверка<span class="count" id="catalystCount">···</span></button>
     <button class="quick-nav-btn new-listing" onclick="openNewListings()"><span class="icon-badge"><i class="ti ti-sparkles"></i></span>Новые монеты<span class="count" id="newListingCount">···</span></button>
     <button class="quick-nav-btn arbitrage" onclick="openArbitrage()"><span class="icon-badge"><i class="ti ti-arrows-exchange"></i></span>Арбитраж<span class="count" id="arbitrageCount">···</span></button>
     <button class="quick-nav-btn top-movers" onclick="openTopMoversScreen()"><span class="icon-badge"><i class="ti ti-chart-bar"></i></span>Топ движения<span class="count" id="topMoversCount">···</span></button>
@@ -571,7 +571,7 @@
   <div id="catalystScreen" class="screen">
     <div class="header">
       <button class="back-btn" onclick="closeScreen('catalystScreen')"><i class="ti ti-arrow-left"></i></button>
-      <div class="detail-title"><i class="ti ti-target-arrow" style="margin-right:6px;"></i>Проверка сигналов</div>
+      <div class="detail-title"><i class="ti ti-target-arrow" style="margin-right:6px;"></i>Проверка</div>
     </div>
     <div id="catCheck"></div>
     <div id="catalystStats" style="margin:12px 0; padding:16px 18px; border-radius:22px; background:linear-gradient(135deg,#6D3DF5,#9B5CFF); color:#fff; font-size:13px; font-weight:600; box-shadow:0 10px 24px rgba(139,92,255,0.35);"></div>
@@ -3077,7 +3077,7 @@ for(var k in I){var b=document.querySelector(".quick-nav-row .quick-nav-btn."+k+
     if (!c) return;
     try {
       var d = await fetchCheck();
-      var en = false; try { en = localStorage.getItem("lang") === "en"; } catch (e) {} var txt = d.total.pct != null && d.baseline ? pc(d.total.pct) + (en ? "% vs " : "% против ") + pc(d.baseline.pct) + (en ? "% random" : "% случ.") : (en ? "no data" : "нет данных");
+      var en = false; try { en = localStorage.getItem("lang") === "en"; } catch (e) {} var txt = d.total.pct != null && d.baseline ? pc(d.total.pct) + (en ? "% vs " : "% против ") + pc(d.baseline.pct) + (en ? "% random" : "%") : (en ? "no data" : "нет данных");
       window._catTxt = txt;
       if (c.textContent !== txt) c.textContent = txt;
       if (!window._catObs) {
