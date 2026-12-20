@@ -398,6 +398,7 @@ html body.th-sunset{--bg:#150b0d;--card-bg:#26151a;--text:#fff1ea;--text-dim:#c9
 html body.th-gold{--bg:#0c0a06;--card-bg:#1c1709;--text:#fff8e6;--text-dim:#b9a87c;--green:#4ade80;--red:#ff6b6b;--neutral:#3d3217;--accent:#d99a12;--shadow:0 0 0 1px #3d3217}
 html body.th-graphite{--bg:#101113;--card-bg:#1b1d21;--text:#ececee;--text-dim:#8c9099;--green:#34c38f;--red:#ef5350;--neutral:#2b2e34;--accent:#8b95b8;--shadow:0 0 0 1px #2b2e34}
 body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle button.selected,body[class*="th-"] .hero-btns .icon-btn{box-shadow:0 6px 14px color-mix(in srgb,var(--accent) 40%,transparent)}
+.empty-state.ld{grid-column:1/-1;font-size:0!important;color:transparent!important}
 </style>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
@@ -495,7 +496,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     <div id="coinLinksBox"></div>
 
     <div class="section-title">Торгуется на биржах</div>
-    <div id="exchangesSection"></div>
+    <div id="exchangesSection"><div class="empty-state ld">Загрузка...</div></div>
 
     <div class="section-title">Киты</div>
     <div id="coinWhales"></div>
@@ -2405,6 +2406,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     document.getElementById("recentSignals").innerHTML = '<div class="empty-state ld">Загрузка...</div>';
     document.getElementById("signalHistory").innerHTML = '<div class="empty-state ld">Загрузка...</div>';
     document.getElementById("newsSection").innerHTML = '<div class="empty-state ld">Загрузка...</div>';
+    document.getElementById("exchangesSection").innerHTML = '<div class="empty-state ld">Загрузка...</div>';
 
     const star = document.getElementById("favStar");
     const isFav = currentUser.watchlist.includes(symbol);
