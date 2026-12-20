@@ -801,12 +801,12 @@
   function openEventDetail(index) {
     const s = _whaleSignalsCache[index];
     if (!s) return;
-    document.getElementById("eventDetailScreen").classList.add("open");
+    zUp("eventDetailScreen"); document.getElementById("eventDetailScreen").classList.add("open");
     const sourceLabel = s.source === "whale_trade" ? "Крупная сделка" : "Перевод кошелька";
     const ex = detectExchange(s.source, s.detail);
     document.getElementById("eventDetailContent").innerHTML = `
       <div style="text-align:center;margin-bottom:14px;">
-        <div class="wh-logo" style="width:72px;height:72px;"><img class="coin" style="width:72px;height:72px;" src="${coinIconUrl(s.symbol)}" onerror="iconFallback(this, '${s.symbol.replace('USDT','')}', true)"><img class="ex" style="width:30px;height:30px;" src="https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${ex.domain}&size=64" onerror="this.style.display='none'"></div>
+        <div class="wh-logo" onclick="openCoinDetail('${s.symbol}')" style="width:72px;height:72px;cursor:pointer;"><img class="coin" style="width:72px;height:72px;" src="${coinIconUrl(s.symbol)}" onerror="iconFallback(this, '${s.symbol.replace('USDT','')}', true)"><img class="ex" style="width:30px;height:30px;" src="https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${ex.domain}&size=64" onerror="this.style.display='none'"></div>
         <div style="font-size:20px;font-weight:700;">${s.symbol.replace('USDT','')}</div>
         <div class="wh-arr ${whDir(s)}" style="font-size:18px;">${whArrow(s)} ${whAmount(s)}</div>
       </div>
@@ -1053,7 +1053,7 @@
   function openArbitrageDetail(index) {
     const e = _arbitrageCache[index];
     if (!e) return;
-    document.getElementById("eventDetailScreen").classList.add("open");
+    zUp("eventDetailScreen"); document.getElementById("eventDetailScreen").classList.add("open");
     const lowEx = exchangeInfo(e.exchange_low);
     const highEx = exchangeInfo(e.exchange_high);
     document.getElementById("eventDetailContent").innerHTML = `
@@ -1431,7 +1431,7 @@
     const s = _volumeMcapCache[i];
     if (!s) return;
     const t = s.symbol.replace("USDT", "");
-    document.getElementById("eventDetailScreen").classList.add("open");
+    zUp("eventDetailScreen"); document.getElementById("eventDetailScreen").classList.add("open");
     document.getElementById("eventDetailContent").innerHTML = `
       <div style="text-align:center;margin-bottom:14px;">
         <div class="wh-logo" style="width:72px;height:72px;"><img class="coin" style="width:72px;height:72px;" src="${coinIconUrl(s.symbol)}" onerror="iconFallback(this, '${t}', true)"></div>
@@ -2386,7 +2386,7 @@
     document.getElementById("chartTypeCandle").classList.remove("selected");
     document.getElementById("lineCanvas").style.display = "none";
     document.getElementById("candleCanvas").style.display = "block";
-    document.getElementById("detailScreen").classList.add("open");
+    zUp("detailScreen"); document.getElementById("detailScreen").classList.add("open");
     document.getElementById("detailTicker").textContent = symbol;
     document.getElementById("detailSectorBadge").style.display = "none";
     loadSectorBadgeById(symbol, "detailSectorBadge");
@@ -2709,6 +2709,7 @@
     const mx = Math.max.apply(null, v.map(k => +k[5])) || 1, L = 66, B = 24, W = r.width - L - 5, H = r.height - B - 5, sl = W / v.length, bw = Math.min(Math.max(sl * 0.62, 2), 16), mh = H * 0.18;
     v.forEach((k, i) => { const h = Math.max(1, mh * (+k[5] / mx)); x.fillStyle = (+k[4] >= +k[1]) ? "rgba(38,214,143,.4)" : "rgba(255,90,100,.4)"; x.fillRect(L + i * sl + sl / 2 - bw / 2, 5 + H - h, bw, h); });
   }
+  function zUp(id) { window._zTop = (window._zTop || 300) + 1; const e = document.getElementById(id); if (e) e.style.zIndex = window._zTop; }
   function renderChart() {
     if (!Array.isArray(lastKlines)) return;
     if (currentChartType === "line") { renderLineChart(); } else { renderCandlestickChart(); }
@@ -3183,7 +3184,7 @@ S.e.setData(ema(a,20));S.s.setData(sma(a,50));S.bu.setData(b.u);S.bl.setData(b.l
 if(first)S.c.timeScale().setVisibleLogicalRange({from:d.length-90,to:d.length+5});show(d[d.length-1]);}).catch(function(){});}
 window.openBigChart=function(){S.sym=currentDetailSymbol;var m={"1m":1,"5m":1,"15m":1,"1h":1,"4h":1,"1d":1};
 S.itv=m[currentInterval]?currentInterval:(currentInterval==="1w"||currentInterval==="1M"?"1d":"15m");
-$("bigChartScreen").classList.add("open");$("bcTitle").textContent=S.sym.replace("USDT","")+" / USDT";
+zUp("bigChartScreen");$("bigChartScreen").classList.add("open");$("bcTitle").textContent=S.sym.replace("USDT","")+" / USDT";
 if(!S.c)build();if(window.ResizeObserver&&!S.ro){S.ro=new ResizeObserver(function(){layout();});S.ro.observe($("bcWrap"));}vis();load(true);clearInterval(S.t);S.t=setInterval(function(){load(false);},4000);};
 window.closeBigChart=function(){$("bigChartScreen").classList.remove("open");clearInterval(S.t);};
 $("bcTf").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;S.itv=b.dataset.t;vis();load(true);});
