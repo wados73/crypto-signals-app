@@ -390,7 +390,7 @@
 .bigchart-btn{inset:0;width:100%;height:100%;background:transparent!important;display:flex;align-items:flex-start;justify-content:flex-end;padding:8px 12px;border-radius:18px}
 .bc-bar{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;overflow:visible;padding:4px 12px 6px}
 .bc-bar button{width:100%;padding:11px 0}
-#bcWrap{margin-bottom:calc(60px + env(safe-area-inset-bottom,0px))!important}
+#bcWrap{margin-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
 </style>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
@@ -3184,7 +3184,7 @@ if(first)S.c.timeScale().setVisibleLogicalRange({from:d.length-90,to:d.length+5}
 window.openBigChart=function(){S.sym=currentDetailSymbol;var m={"1m":1,"5m":1,"15m":1,"1h":1,"4h":1,"1d":1};
 S.itv=m[currentInterval]?currentInterval:(currentInterval==="1w"||currentInterval==="1M"?"1d":"15m");
 $("bigChartScreen").classList.add("open");$("bcTitle").textContent=S.sym.replace("USDT","")+" / USDT";
-if(!S.c)build();vis();load(true);clearInterval(S.t);S.t=setInterval(function(){load(false);},4000);};
+if(!S.c)build();if(window.ResizeObserver&&!S.ro){S.ro=new ResizeObserver(function(){layout();});S.ro.observe($("bcWrap"));}vis();load(true);clearInterval(S.t);S.t=setInterval(function(){load(false);},4000);};
 window.closeBigChart=function(){$("bigChartScreen").classList.remove("open");clearInterval(S.t);};
 $("bcTf").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;S.itv=b.dataset.t;vis();load(true);});
 $("bcInd").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;S.on[b.dataset.i]=S.on[b.dataset.i]?0:1;vis();});
