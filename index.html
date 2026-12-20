@@ -385,6 +385,9 @@
 .bigchart-btn{position:absolute;top:8px;right:8px;z-index:5;border:none;border-radius:10px;width:38px;height:38px;background:rgba(20,20,30,.75);color:#fff;font-size:20px}
 .chart-toggle:has(#chartTypeLine){display:none!important}
 
+.chart-container{height:170px!important;background:var(--card-bg);border:1px solid rgba(255,255,255,.06);border-radius:18px;overflow:hidden}
+#timeframeToggle{display:none!important}
+.bigchart-btn{inset:0;width:100%;height:100%;background:transparent!important;display:flex;align-items:flex-start;justify-content:flex-end;padding:8px 12px;border-radius:18px}
 </style>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
@@ -3137,7 +3140,7 @@ function anRender(d){
 })();
 </script>
 <script>(function(){var b=document.querySelector(".quick-nav-row .quick-nav-btn.sectors .icon-badge");if(b){b.className="icon-badge i3d";b.innerHTML='<svg viewBox="0 0 48 48" width="42" height="42"><defs><linearGradient id="scg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe9ff"/><stop offset="1" stop-color="#1ea7e8"/></linearGradient><linearGradient id="scg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6a8ff"/><stop offset="1" stop-color="#7a4dff"/></linearGradient><linearGradient id="scg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa6d0"/><stop offset="1" stop-color="#f0408c"/></linearGradient><linearGradient id="scg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff9d1f"/></linearGradient></defs><rect x="6" y="6" width="17" height="17" rx="6" fill="url(#scg1)"/><rect x="25" y="6" width="17" height="17" rx="6" fill="url(#scg2)"/><rect x="6" y="25" width="17" height="17" rx="6" fill="url(#scg3)"/><rect x="25" y="25" width="17" height="17" rx="6" fill="url(#scg4)"/><ellipse cx="14.5" cy="10.5" rx="5.5" ry="2.4" fill="#fff" opacity=".45"/><ellipse cx="33.5" cy="10.5" rx="5.5" ry="2.4" fill="#fff" opacity=".45"/><ellipse cx="14.5" cy="29.5" rx="5.5" ry="2.4" fill="#fff" opacity=".45"/><ellipse cx="33.5" cy="29.5" rx="5.5" ry="2.4" fill="#fff" opacity=".45"/></svg>';}})();</script>
-<div id="bigChartScreen" class="screen"><div class="bc-head"><button class="back-btn" onclick="closeBigChart()">←</button><b id="bcTitle"></b><span id="bcOhlc"></span></div><div class="bc-bar" id="bcTf"><button data-t="1m">1m</button><button data-t="5m">5m</button><button data-t="15m">15m</button><button data-t="1h">1h</button><button data-t="4h">4h</button><button data-t="1d">1d</button></div><div class="bc-bar" id="bcInd"><button data-i="vol">Vol</button><button data-i="ema">EMA</button><button data-i="sma">SMA</button><button data-i="bb">BB</button><button data-i="rsi">RSI</button></div><div id="bcWrap"><div id="bcMain"></div><div id="bcRsi" style="display:none"></div></div></div>
+<div id="bigChartScreen" class="screen"><div class="bc-head"><button class="back-btn" onclick="closeBigChart()"><i class="ti ti-arrow-left"></i></button><b id="bcTitle"></b><span id="bcOhlc"></span></div><div class="bc-bar" id="bcTf"><button data-t="1m">1m</button><button data-t="5m">5m</button><button data-t="15m">15m</button><button data-t="1h">1h</button><button data-t="4h">4h</button><button data-t="1d">1d</button></div><div class="bc-bar" id="bcInd"><button data-i="vol">Vol</button><button data-i="ema">EMA</button><button data-i="sma">SMA</button><button data-i="bb">BB</button><button data-i="rsi">RSI</button></div><div id="bcWrap"><div id="bcMain"></div><div id="bcRsi" style="display:none"></div></div></div>
 <script>(function(){
 var UP="#26d68f",DN="#ff5a64",S={sym:"",itv:"15m",on:{vol:1,ema:1,sma:0,bb:0,rsi:0},t:null,c:null,r:null,d:[]};
 try{var sv=JSON.parse(localStorage.getItem("bcOn")||"null");if(sv)S.on=sv;}catch(e){}
@@ -3146,12 +3149,12 @@ function sma(a,n){var o=[],s=0;for(var i=0;i<a.length;i++){s+=a[i].v;if(i>=n)s-=
 function ema(a,n){var o=[],k=2/(n+1),e=0;for(var i=0;i<a.length;i++){e=i?a[i].v*k+e*(1-k):a[i].v;if(i>=n-1)o.push({time:a[i].t,value:e});}return o;}
 function bb(a,n){var u=[],l=[],m=[];for(var i=n-1;i<a.length;i++){var s=0,q=0,j;for(j=i-n+1;j<=i;j++)s+=a[j].v;var mu=s/n;for(j=i-n+1;j<=i;j++)q+=Math.pow(a[j].v-mu,2);var sd=Math.sqrt(q/n);m.push({time:a[i].t,value:mu});u.push({time:a[i].t,value:mu+2*sd});l.push({time:a[i].t,value:mu-2*sd});}return{u:u,l:l,m:m};}
 function rsi(a,n){var o=[],g=0,l=0;for(var i=1;i<a.length;i++){var d=a[i].v-a[i-1].v,G=d>0?d:0,L=d<0?-d:0;if(i<=n){g+=G;l+=L;if(i==n){g/=n;l/=n;o.push({time:a[i].t,value:l?100-100/(1+g/l):100});}}else{g=(g*(n-1)+G)/n;l=(l*(n-1)+L)/n;o.push({time:a[i].t,value:l?100-100/(1+g/l):100});}}return o;}
-function opts(h){return{width:$("bcWrap").clientWidth,height:h,layout:{background:{color:"#14141c"},textColor:"#d5d8ee",fontSize:12},grid:{vertLines:{color:"#26293f"},horzLines:{color:"#26293f"}},rightPriceScale:{borderColor:"#3a3d5c"},timeScale:{borderColor:"#3a3d5c",timeVisible:true,secondsVisible:false},crosshair:{mode:0}};}
-function ln(c,col,w){return c.addLineSeries({color:col,lineWidth:w||2,priceLineVisible:false,lastValueVisible:false});}
+function opts(h){return{width:$("bcWrap").clientWidth,height:h,layout:{background:{color:"#14141c"},textColor:"#d5d8ee",fontSize:12},grid:{vertLines:{color:"#26293f"},horzLines:{color:"#26293f"}},rightPriceScale:{visible:false},leftPriceScale:{visible:true,borderColor:"#3a3d5c"},timeScale:{borderColor:"#3a3d5c",timeVisible:true,secondsVisible:false},crosshair:{mode:0}};}
+function ln(c,col,w){return c.addLineSeries({color:col,lineWidth:w||2,priceScaleId:"left",priceLineVisible:false,lastValueVisible:false});}
 function show(d){var f=function(v){return +v.toPrecision(6);};$("bcOhlc").innerHTML='<span style="color:'+(d.c>=d.o?UP:DN)+'">O '+f(d.o)+' H '+f(d.h)+' L '+f(d.l)+' C '+f(d.c)+'</span>';}
 function build(){
 S.c=LightweightCharts.createChart($("bcMain"),opts(300));
-S.k=S.c.addCandlestickSeries({upColor:UP,downColor:DN,borderVisible:false,wickUpColor:UP,wickDownColor:DN});
+S.k=S.c.addCandlestickSeries({priceScaleId:"left",upColor:UP,downColor:DN,borderVisible:false,wickUpColor:UP,wickDownColor:DN});
 S.v=S.c.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"vol",priceLineVisible:false,lastValueVisible:false});
 S.c.priceScale("vol").applyOptions({scaleMargins:{top:0.82,bottom:0}});
 S.e=ln(S.c,"#ffc247");S.s=ln(S.c,"#5b8def");S.bu=ln(S.c,"#a78bfa",1);S.bl=ln(S.c,"#a78bfa",1);S.bm=ln(S.c,"#a78bfa",1);
