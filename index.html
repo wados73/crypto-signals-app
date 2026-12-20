@@ -2389,7 +2389,7 @@
       const data = await resp.json();
       renderDetail(data);
     } catch (e) {
-      document.getElementById("detailPrice").textContent = "Монета не найдена в базе";
+      document.getElementById("detailPrice").textContent = "…";
     }
     loadAnalysis(symbol);
     loadCoinWhales(symbol);
@@ -2398,7 +2398,7 @@
     loadDossier(symbol);
     loadVol(symbol);
     await loadKlines(symbol);
-    renderChart();
+    renderChart(); _pxFallback();
     loadNews(symbol);
     loadMarketData(symbol);
     loadExchanges(symbol);
@@ -2408,7 +2408,7 @@
       if (currentDetailSymbol !== symbol) return;
       if (document.hidden) return;
       await loadKlines(symbol);
-      renderChart();
+      renderChart(); _pxFallback();
     }, 5000);
   }
 
@@ -2675,6 +2675,12 @@
     }
   }
 
+  function _pxFallback() {
+    const el = document.getElementById("detailPrice");
+    if (!el || el.textContent !== "…") return;
+    const k = Array.isArray(lastKlines) && lastKlines.length ? lastKlines[lastKlines.length - 1] : null;
+    el.textContent = k ? "$" + parseFloat(parseFloat(k[4]).toPrecision(6)) : "Цена недоступна";
+  }
   function renderChart() {
     if (!Array.isArray(lastKlines)) return;
     if (currentChartType === "line") { renderLineChart(); } else { renderCandlestickChart(); }
@@ -2698,8 +2704,8 @@
           }
         },
         scales: {
-          x: { display: true, ticks: { color: '#8a8a92', font: { size: 9 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 6 }, grid: { display: false } },
-          y: { ticks: { color: '#8a8a92', font: { size: 10 } }, grid: { color: '#26262e' } }
+          x: { display: true, ticks: { color: '#d5d8ee', font: { size: 12 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 6 }, grid: { display: false } },
+          y: { ticks: { color: '#d5d8ee', font: { size: 12 } }, grid: { color: '#3a3d5c' } }
         } }
     });
   }
@@ -2728,8 +2734,8 @@
     const bottom = minV - padding;
     const range = top - bottom || 1;
 
-    const leftMargin = 55;
-    const bottomMargin = 18;
+    const leftMargin = 66;
+    const bottomMargin = 24;
     const chartWidth = rect.width - leftMargin - 5;
     const chartHeight = rect.height - bottomMargin - 5;
     const candleSlot = chartWidth / candles.length;
@@ -2737,9 +2743,9 @@
     const yFor = (val) => 5 + chartHeight - ((val - bottom) / range) * chartHeight;
 
     // Сетка цен (5 горизонтальных линий с подписями)
-    ctx.strokeStyle = '#26262e';
-    ctx.fillStyle = '#8a8a92';
-    ctx.font = '10px sans-serif';
+    ctx.strokeStyle = '#3a3d5c';
+    ctx.fillStyle = '#d5d8ee';
+    ctx.font = '600 12px sans-serif';
     ctx.textAlign = 'right';
     for (let i = 0; i <= 4; i++) {
       const val = bottom + (range * i / 4);
