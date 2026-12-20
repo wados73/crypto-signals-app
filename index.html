@@ -3214,7 +3214,7 @@ paint();
 </script>
 <script>(function(){
 var o=window.openEventDetail;
-window.openEventDetail=function(i,top){alert("тап: "+i+", слой "+top);try{document.getElementById("eventDetailScreen").style.zIndex=top?250:"";var r=o.apply(this,arguments);var e=document.getElementById("eventDetailScreen");alert("открыт: "+e.classList.contains("open")+", слой "+getComputedStyle(e).zIndex+", показ "+getComputedStyle(e).display);return r;}catch(x){alert("ошибка: "+x.message);}};
+window.openEventDetail=function(i,top){document.getElementById("eventDetailScreen").style.zIndex=top?250:"";return o.apply(this,arguments);};
 window.evToCoin=function(sym){document.getElementById("eventDetailScreen").classList.remove("open");var d=document.getElementById("detailScreen");
 var same=d&&d.classList.contains("open")&&String(currentDetailSymbol).replace("USDT","")===String(sym).replace("USDT","");if(!same)openCoinDetail(sym);};
 })();</script>
