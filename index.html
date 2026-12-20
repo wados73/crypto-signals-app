@@ -813,7 +813,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     const ex = detectExchange(s.source, s.detail);
     document.getElementById("eventDetailContent").innerHTML = `
       <div style="text-align:center;margin-bottom:14px;">
-        <div class="wh-logo" style="width:72px;height:72px;"><img class="coin" style="width:72px;height:72px;" src="${coinIconUrl(s.symbol)}" onerror="iconFallback(this, '${s.symbol.replace('USDT','')}', true)"><img class="ex" style="width:30px;height:30px;" src="https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${ex.domain}&size=64" onerror="this.style.display='none'"></div>
+        <div class="wh-logo" onclick="evToCoin('${s.symbol}')" style="width:72px;height:72px;cursor:pointer;"><img class="coin" style="width:72px;height:72px;" src="${coinIconUrl(s.symbol)}" onerror="iconFallback(this, '${s.symbol.replace('USDT','')}', true)"><img class="ex" style="width:30px;height:30px;" src="https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${ex.domain}&size=64" onerror="this.style.display='none'"></div>
         <div style="font-size:20px;font-weight:700;">${s.symbol.replace('USDT','')}</div>
         <div class="wh-arr ${whDir(s)}" style="font-size:18px;">${whArrow(s)} ${whAmount(s)}</div>
       </div>
@@ -2028,7 +2028,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
           if (ix < 0) { _whaleSignalsCache.push(x); ix = _whaleSignalsCache.length - 1; }
         }
         const t = x.symbol.replace("USDT", ""), ex = detectExchange(x.source, x.detail || ""), dd = whDir(x);
-        return `<div class="wh-tile ${dd}" onclick="openEventDetail(${ix})"><div class="wh-logo"><img class="coin" src="${coinIconUrl(x.symbol)}" onerror="iconFallback(this, '${t}', false)">${whExLogo(ex)}</div><div class="wh-sym">${t}</div><div class="wh-arr ${dd}">${whArrow(x)} ${whAmount(x)}</div><div class="wh-time">${timeAgo(x.created_at)}</div></div>`;
+        return `<div class="wh-tile ${dd}" onclick="openEventDetail(${ix},1)"><div class="wh-logo"><img class="coin" src="${coinIconUrl(x.symbol)}" onerror="iconFallback(this, '${t}', false)">${whExLogo(ex)}</div><div class="wh-sym">${t}</div><div class="wh-arr ${dd}">${whArrow(x)} ${whAmount(x)}</div><div class="wh-time">${timeAgo(x.created_at)}</div></div>`;
       }).join("") + '</div>' : '<div class="empty-state">Китов по монете нет</div>';
     } catch (e) { el.innerHTML = '<div class="empty-state">Не удалось загрузить</div>'; }
   }
@@ -3212,5 +3212,11 @@ d.innerHTML=T.map(function(x){return '<button class="option-btn" id="theme-'+x[0
 paint();
 })();
 </script>
+<script>(function(){
+var o=window.openEventDetail;
+window.openEventDetail=function(i,top){document.getElementById("eventDetailScreen").style.zIndex=top?250:"";return o.apply(this,arguments);};
+window.evToCoin=function(sym){document.getElementById("eventDetailScreen").classList.remove("open");var d=document.getElementById("detailScreen");
+var same=d&&d.classList.contains("open")&&String(currentDetailSymbol).replace("USDT","")===String(sym).replace("USDT","");if(!same)openCoinDetail(sym);};
+})();</script>
 </body>
 </html>
