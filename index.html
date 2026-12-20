@@ -388,6 +388,8 @@
 .chart-container{height:170px!important;background:var(--card-bg);border:1px solid rgba(255,255,255,.06);border-radius:18px;overflow:hidden}
 #timeframeToggle{display:none!important}
 .bigchart-btn{inset:0;width:100%;height:100%;background:transparent!important;display:flex;align-items:flex-start;justify-content:flex-end;padding:8px 12px;border-radius:18px}
+.bc-bar{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;overflow:visible;padding:4px 12px 6px}
+.bc-bar button{width:100%;padding:11px 0}
 </style>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
@@ -3140,10 +3142,11 @@ function anRender(d){
 })();
 </script>
 <script>(function(){var b=document.querySelector(".quick-nav-row .quick-nav-btn.sectors .icon-badge");if(b){b.className="icon-badge i3d";b.innerHTML='<svg viewBox="0 0 48 48" width="42" height="42"><defs><linearGradient id="scg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe9ff"/><stop offset="1" stop-color="#1ea7e8"/></linearGradient><linearGradient id="scg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6a8ff"/><stop offset="1" stop-color="#7a4dff"/></linearGradient><linearGradient id="scg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa6d0"/><stop offset="1" stop-color="#f0408c"/></linearGradient><linearGradient id="scg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff9d1f"/></linearGradient></defs><rect x="6" y="6" width="17" height="17" rx="6" fill="url(#scg1)"/><rect x="25" y="6" width="17" height="17" rx="6" fill="url(#scg2)"/><rect x="6" y="25" width="17" height="17" rx="6" fill="url(#scg3)"/><rect x="25" y="25" width="17" height="17" rx="6" fill="url(#scg4)"/><ellipse cx="14.5" cy="10.5" rx="5.5" ry="2.4" fill="#fff" opacity=".45"/><ellipse cx="33.5" cy="10.5" rx="5.5" ry="2.4" fill="#fff" opacity=".45"/><ellipse cx="14.5" cy="29.5" rx="5.5" ry="2.4" fill="#fff" opacity=".45"/><ellipse cx="33.5" cy="29.5" rx="5.5" ry="2.4" fill="#fff" opacity=".45"/></svg>';}})();</script>
-<div id="bigChartScreen" class="screen"><div class="bc-head"><button class="back-btn" onclick="closeBigChart()"><i class="ti ti-arrow-left"></i></button><b id="bcTitle"></b><span id="bcOhlc"></span></div><div class="bc-bar" id="bcTf"><button data-t="1m">1m</button><button data-t="5m">5m</button><button data-t="15m">15m</button><button data-t="1h">1h</button><button data-t="4h">4h</button><button data-t="1d">1d</button></div><div class="bc-bar" id="bcInd"><button data-i="vol">Vol</button><button data-i="ema">EMA</button><button data-i="sma">SMA</button><button data-i="bb">BB</button><button data-i="rsi">RSI</button></div><div id="bcWrap"><div id="bcMain"></div><div id="bcRsi" style="display:none"></div></div></div>
+<div id="bigChartScreen" class="screen"><div class="bc-head"><button class="back-btn" onclick="closeBigChart()"><i class="ti ti-arrow-left"></i></button><b id="bcTitle"></b><span id="bcOhlc"></span></div><div class="bc-bar" id="bcTf"><button data-t="1m">1m</button><button data-t="5m">5m</button><button data-t="15m">15m</button><button data-t="1h">1h</button><button data-t="4h">4h</button><button data-t="1d">1d</button></div><div class="bc-bar" id="bcInd"><button data-i="vol">Vol</button><button data-i="ema">EMA</button><button data-i="sma">SMA</button><button data-i="bb">BB</button><button data-i="rsi">RSI</button><button data-i="grid">Grid</button></div><div id="bcWrap"><div id="bcMain"></div><div id="bcRsi" style="display:none"></div></div></div>
 <script>(function(){
 var UP="#26d68f",DN="#ff5a64",S={sym:"",itv:"15m",on:{vol:1,ema:1,sma:0,bb:0,rsi:0},t:null,c:null,r:null,d:[]};
 try{var sv=JSON.parse(localStorage.getItem("bcOn")||"null");if(sv)S.on=sv;}catch(e){}
+if(S.on.grid===undefined)S.on.grid=1;
 var $=function(i){return document.getElementById(i);};
 function sma(a,n){var o=[],s=0;for(var i=0;i<a.length;i++){s+=a[i].v;if(i>=n)s-=a[i-n].v;if(i>=n-1)o.push({time:a[i].t,value:s/n});}return o;}
 function ema(a,n){var o=[],k=2/(n+1),e=0;for(var i=0;i<a.length;i++){e=i?a[i].v*k+e*(1-k):a[i].v;if(i>=n-1)o.push({time:a[i].t,value:e});}return o;}
@@ -3164,7 +3167,7 @@ S.c.timeScale().subscribeVisibleLogicalRangeChange(function(g){if(g&&S.on.rsi)S.
 S.c.subscribeCrosshairMove(function(p){var d=p.seriesData&&p.seriesData.get(S.k);if(d)show({o:d.open,h:d.high,l:d.low,c:d.close});else if(S.d.length)show(S.d[S.d.length-1]);});
 }
 function layout(){var w=$("bcWrap").clientWidth,h=$("bcWrap").clientHeight,rh=S.on.rsi?Math.round(h*0.26):0;$("bcRsi").style.display=S.on.rsi?"block":"none";S.c.resize(w,h-rh);if(rh)S.r.resize(w,rh);}
-function vis(){S.v.applyOptions({visible:!!S.on.vol});S.e.applyOptions({visible:!!S.on.ema});S.s.applyOptions({visible:!!S.on.sma});[S.bu,S.bl,S.bm].forEach(function(x){x.applyOptions({visible:!!S.on.bb});});layout();
+function vis(){S.v.applyOptions({visible:!!S.on.vol});S.e.applyOptions({visible:!!S.on.ema});S.s.applyOptions({visible:!!S.on.sma});[S.bu,S.bl,S.bm].forEach(function(x){x.applyOptions({visible:!!S.on.bb});});layout();var gv={grid:{vertLines:{visible:!!S.on.grid},horzLines:{visible:!!S.on.grid}}};S.c.applyOptions(gv);S.r.applyOptions(gv);
 if(S.on.rsi){var g=S.c.timeScale().getVisibleLogicalRange();if(g)S.r.timeScale().setVisibleLogicalRange(g);}
 document.querySelectorAll("#bcInd button").forEach(function(b){b.classList.toggle("on",!!S.on[b.dataset.i]);});
 document.querySelectorAll("#bcTf button").forEach(function(b){b.classList.toggle("on",b.dataset.t===S.itv);});
