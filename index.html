@@ -1426,12 +1426,23 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
       el.innerHTML = '<div class="empty-state">Сигналов пока нет</div>';
       return;
     }
-    el.innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">' + _volumeMcapCache.map((s, i) => {
-      const t = s.symbol.replace("USDT", "");
-      return `<div class="card mini" onclick="openVmDetail(${i})">
-        <img class="mi" src="${coinIconUrl(s.symbol)}" onerror="iconFallback(this, '${t}')">
+    const g = {}, order = [];
+    _volumeMcapCache.forEach((s, i) => {
+      if (!g[s.symbol]) { g[s.symbol] = { i: i, n: 0 }; order.push(s.symbol); }
+      g[s.symbol].n++;
+    });
+    const ago = (iso) => {
+      const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+      return m < 60 ? m + " мин назад" : Math.round(m / 60) + " ч назад";
+    };
+    el.innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">' + order.map(sym => {
+      const x = g[sym], s = _volumeMcapCache[x.i];
+      const t = sym.replace("USDT", "");
+      return `<div class="card mini" onclick="openVmDetail(${x.i})">
+        <img class="mi" src="${coinIconUrl(sym)}" onerror="iconFallback(this, '${t}')">
         <div class="mt">${t}</div>
         <div class="mp neutral">● ${vmRatio(s)}</div>
+        <div class="mp neutral" style="font-size:11px;opacity:.7;">${ago(s.created_at)}${x.n > 1 ? " · ×" + x.n : ""}</div>
       </div>`;
     }).join("") + "</div>";
   }
