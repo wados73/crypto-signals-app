@@ -1919,6 +1919,12 @@
     try {
       const resp = await fetch(`${API_BASE}/api/coins/${symbol}/sector`);
       const data = await resp.json();
+      if (elId === "detailSectorBadge" && (!data.sector || data.sector === "other" || data.sector === "unknown")) {
+        try {
+          const g = await (await fetch(`${DOSSIER_API}/api/coin/${String(symbol).replace("USDT", "")}/base`)).json();
+          if (g && g.group) { el.textContent = g.group; el.className = "sector-badge other"; el.style.display = "inline-block"; return; }
+        } catch (e2) {}
+      }
       if (!data.sector || data.sector === "unknown") return;
       el.textContent = SECTOR_LABELS[data.sector] || data.sector;
       el.className = `sector-badge ${data.sector}`;
