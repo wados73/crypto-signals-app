@@ -1040,6 +1040,9 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
         .filter(g => g.e.transfer_ready !== false && g.e.verdict !== 'fake' && now - g.t1 < 3600000)
         .map(g => Object.assign({}, g.e, {stuck: g.n >= 3 && g.t1 - g.t0 >= 3600000}))
         .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      const _bs = {};
+      _arbitrageCache.forEach(e => { const b = _bs[e.symbol]; if (!b) _bs[e.symbol] = Object.assign({}, e, {pairs: 1}); else { const n = b.pairs + 1; if (e.diff_pct > b.diff_pct) Object.assign(b, e); b.pairs = n; } });
+      _arbitrageCache = Object.values(_bs);
       const el = document.getElementById("arbitrageList");
       const shown = new Set(_arbitrageCache.map(e => e.symbol + '|' + e.exchange_low + '|' + e.exchange_high));
       const last = Object.values(grp).filter(g => g.e.verdict === 'real' && g.e.transfer_ready === true && !shown.has(g.e.symbol + '|' + g.e.exchange_low + '|' + g.e.exchange_high)).sort((a, b) => b.t1 - a.t1).slice(0, 6);
@@ -1053,7 +1056,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
         <div class="card mini" onclick="openArbitrageDetail(${idx})">
           <img class="mi" src="${coinIconUrl(e.symbol)}" onerror="iconFallback(this, '${e.symbol.replace('USDT','')}')">
           <div class="mt">${e.symbol.replace('USDT','')} ${arbDot(e)}</div>
-          <div class="mp up">+${e.diff_pct}%</div>
+          <div class="mp up">+${e.diff_pct}%${e.pairs > 1 ? ' <span style="font-size:11px;opacity:.7;">×' + e.pairs + '</span>' : ''}</div>
         </div>`).join("") + '</div>' + lastHtml;
       _arbitrageCache.forEach((e, idx) => loadSectorBadgeById(e.symbol, `sector-arb-${idx}`));
     } catch (err) {
