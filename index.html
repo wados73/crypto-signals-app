@@ -3243,7 +3243,8 @@ var same=d&&d.classList.contains("open")&&String(currentDetailSymbol).replace("U
 <script>(function () {
   var cur = "", last = null;
   function esc(x) { return String(x == null ? "" : x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function sig(d) { return (d.chg_ts || 0) + "|" + (d.news || []).length; }
+  function ns(d) { return (d.news || []).map(function (x) { return typeof x === "string" ? x : (x && (x.title || x.text || x.headline || x.summary || Object.values(x).find(function (v) { return typeof v === "string" && v.length > 2; }))) || ""; }).filter(function (t) { return String(t).trim().length > 2; }); }
+  function sig(d) { return (d.chg_ts || 0) + "|" + ns(d).length; }
   function ago(ts) { var h = Math.max(0, Math.round((Date.now() / 1000 - ts) / 3600)); return h < 1 ? "меньше часа назад" : h < 48 ? h + " ч назад" : Math.round(h / 24) + " дн назад"; }
   async function load(sym) {
     var t = sym.replace("USDT", ""); cur = t; last = null;
@@ -3264,7 +3265,7 @@ var same=d&&d.classList.contains("open")&&String(currentDetailSymbol).replace("U
     h += '<div class="pf-box"><b class="h">О проекте</b>' + (d.summary ? esc(d.summary) : "Описания пока нет") + '</div>';
     if (cats.length) h += '<div class="pf-box"><b class="h">Категории</b>' + cats.slice(0, 8).map(function (c) { return '<span class="prof-pill">' + esc(c) + '</span>'; }).join("") + '</div>';
     if (d.site) h += '<div class="pf-box"><b class="h">Сайт</b><a href="' + esc(d.site) + '" target="_blank" rel="noopener" style="color:var(--accent);word-break:break-all;">' + esc(d.site.replace(/^https?:\/\//, "")) + '</a></div>';
-    if (d.news && d.news.length) h += '<div class="pf-box"><b class="h">Новое на сайте</b>' + d.news.map(function (x) { return "• " + esc(typeof x === "string" ? x : (x.title || x.text || "")); }).join("<br>") + '</div>';
+    if (ns(d).length) h += '<div class="pf-box"><b class="h">Новое на сайте</b>' + ns(d).map(function (t) { return "• " + esc(t); }).join("<br>") + '</div>';
     if (d.checked) h += '<div style="font-size:12px;color:var(--text-dim);margin:6px 4px;">Сайт проверен ' + ago(d.checked) + '</div>';
     body.innerHTML = h;
     try { localStorage.setItem("prof_" + d.coin, sig(d)); } catch (e) {}
