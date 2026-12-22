@@ -399,6 +399,7 @@ html body.th-gold{--bg:#0c0a06;--card-bg:#1c1709;--text:#fff8e6;--text-dim:#b9a8
 html body.th-graphite{--bg:#101113;--card-bg:#1b1d21;--text:#ececee;--text-dim:#8c9099;--green:#34c38f;--red:#ef5350;--neutral:#2b2e34;--accent:#8b95b8;--shadow:0 0 0 1px #2b2e34}
 body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle button.selected,body[class*="th-"] .hero-btns .icon-btn{box-shadow:0 6px 14px color-mix(in srgb,var(--accent) 40%,transparent)}
 .empty-state.ld{grid-column:1/-1;font-size:0!important;color:transparent!important}
+.prof-dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#e5484d;display:none}.prof-pill{display:inline-block;background:var(--bg);border-radius:12px;padding:4px 10px;margin:0 6px 6px 0;font-size:12px;color:var(--text-dim)}
 </style>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
@@ -460,6 +461,8 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     <div id="allSignalsList" style="padding:0 16px;"><div class="empty-state ld">Загрузка...</div></div>
   </div>
 
+  <div id="profileScreen" class="screen" style="z-index:220;"><div class="header"><button class="back-btn" onclick="closeScreen('profileScreen')"><i class="ti ti-arrow-left"></i></button><div class="detail-title"><i class="ti ti-file-description" style="margin-right:6px;"></i>Разбор монеты</div></div><div id="profileBody"></div></div>
+
   <div id="detailScreen" class="screen">
     <div class="header">
       <button class="back-btn" onclick="closeScreen('detailScreen')"><i class="ti ti-arrow-left"></i></button>
@@ -468,6 +471,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
         <div class="detail-price" id="detailPrice">—</div>
         <div class="sector-badge" id="detailSectorBadge" style="display:none;"></div>
       </div>
+      <button class="back-btn" id="profBtn" onclick="openCoinProfile()" style="position:relative;margin:0 10px 0 0;"><i class="ti ti-file-description"></i><span class="prof-dot" id="profDot"></span></button>
       <span class="star" id="favStar" style="font-size:24px" onclick="toggleFavorite()">☆</span>
     </div>
 
@@ -3236,5 +3240,46 @@ window.openEventDetail=function(i,top){document.getElementById("eventDetailScree
 window.evToCoin=function(sym){document.getElementById("eventDetailScreen").classList.remove("open");var d=document.getElementById("detailScreen");
 var same=d&&d.classList.contains("open")&&String(currentDetailSymbol).replace("USDT","")===String(sym).replace("USDT","");if(!same)openCoinDetail(sym);};
 })();</script>
+<script>(function () {
+  var cur = "", last = null;
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function sig(d) { return (d.chg_ts || 0) + "|" + (d.news || []).length; }
+  function ago(ts) { var h = Math.max(0, Math.round((Date.now() / 1000 - ts) / 3600)); return h < 1 ? "меньше часа назад" : h < 48 ? h + " ч назад" : Math.round(h / 24) + " дн назад"; }
+  async function load(sym) {
+    var t = sym.replace("USDT", ""); cur = t; last = null;
+    var dot = document.getElementById("profDot"); if (dot) dot.style.display = "none";
+    try {
+      var d = await (await fetch(DOSSIER_API + "/api/coin/" + t + "/profile")).json();
+      if (cur !== t) return;
+      last = d;
+      var seen = ""; try { seen = localStorage.getItem("prof_" + t) || ""; } catch (e) {}
+      if (dot && sig(d) !== "0|0" && sig(d) !== seen) dot.style.display = "block";
+    } catch (e) {}
+  }
+  function render(d) {
+    var body = document.getElementById("profileBody");
+    if (!d) { body.innerHTML = '<div class="empty-state">Не удалось загрузить</div>'; return; }
+    var cats = []; try { cats = JSON.parse(d.cats || "[]"); } catch (e) {}
+    var h = '<div class="section-title">' + esc(d.coin) + '</div>';
+    h += '<div class="pf-box"><b class="h">О проекте</b>' + (d.summary ? esc(d.summary) : "Описания пока нет") + '</div>';
+    if (cats.length) h += '<div class="pf-box"><b class="h">Категории</b>' + cats.slice(0, 8).map(function (c) { return '<span class="prof-pill">' + esc(c) + '</span>'; }).join("") + '</div>';
+    if (d.site) h += '<div class="pf-box"><b class="h">Сайт</b><a href="' + esc(d.site) + '" target="_blank" rel="noopener" style="color:var(--accent);word-break:break-all;">' + esc(d.site.replace(/^https?:\/\//, "")) + '</a></div>';
+    if (d.news && d.news.length) h += '<div class="pf-box"><b class="h">Новое на сайте</b>' + d.news.map(function (x) { return "• " + esc(typeof x === "string" ? x : (x.title || x.text || "")); }).join("<br>") + '</div>';
+    if (d.checked) h += '<div style="font-size:12px;color:var(--text-dim);margin:6px 4px;">Сайт проверен ' + ago(d.checked) + '</div>';
+    body.innerHTML = h;
+    try { localStorage.setItem("prof_" + d.coin, sig(d)); } catch (e) {}
+    var dot = document.getElementById("profDot"); if (dot) dot.style.display = "none";
+  }
+  var o = window.openCoinDetail;
+  window.openCoinDetail = function (s) { load(s); return o.apply(this, arguments); };
+  window.openCoinProfile = function () {
+    document.getElementById("profileScreen").classList.add("open");
+    var body = document.getElementById("profileBody");
+    if (last) { render(last); return; }
+    body.innerHTML = '<div class="empty-state ld">Загрузка...</div>';
+    load(cur + "USDT").then(function () { render(last); });
+  };
+})();
+</script>
 </body>
 </html>
