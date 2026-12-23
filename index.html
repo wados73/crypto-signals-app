@@ -2384,7 +2384,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
       sc.className = "screen";
       sc.id = "cdp_" + items.length;
       sc.style.zIndex = 210;
-      sc.innerHTML = `<div class="header"><button class="back-btn" onclick="closeScreen('${sc.id}')"><i class="ti ti-arrow-left"></i></button><div class="detail-title">${m[0]}</div></div>`;
+      sc.innerHTML = `<div class="header"><button class="back-btn" onclick="closeScreen('${sc.id}')"><i class="ti ti-arrow-left"></i></button><div class="detail-title">${m[0]}<span class="sc-tk" style="color:var(--text-dim);font-weight:600;"></span></div></div>`;
       sc.appendChild(body);
       document.body.appendChild(sc);
       t.style.display = "none";
@@ -3282,5 +3282,6 @@ var same=d&&d.classList.contains("open")&&String(currentDetailSymbol).replace("U
   };
 })();
 </script>
+<script>(function () { var o = window.openCoinDetail; window.openCoinDetail = function (sym) { var r = o.apply(this, arguments); var t = String(sym || "").replace("USDT", ""); document.querySelectorAll(".sc-tk").forEach(function (e) { e.textContent = t ? " · " + t : ""; }); return r; }; })();</script>
 </body>
 </html>
