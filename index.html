@@ -550,6 +550,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
       <button data-filter="all" class="selected" onclick="setWhaleFilter('all', this)">Все</button>
       <button data-filter="whale_trade" onclick="setWhaleFilter('whale_trade', this)">Сделки</button>
       <button data-filter="whale_wallet" onclick="setWhaleFilter('whale_wallet', this)">Кошельки</button>
+      <button data-filter="whale_odd" onclick="setWhaleFilter('whale_odd', this)">Странные</button>
     </div>
     <div id="whaleList"><div class="empty-state ld">Загрузка...</div></div>
   </div>
@@ -1317,7 +1318,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
   }
   function renderWhaleFeed() {
     const el = document.getElementById("whaleList");
-    const filtered = _whaleFilterActive === "all"
+    const filtered = (_whaleFilterActive === "all" || _whaleFilterActive === "whale_odd")
       ? _whaleSignalsCache
       : _whaleSignalsCache.filter(s => s.source === _whaleFilterActive);
     if (filtered.length === 0) {
