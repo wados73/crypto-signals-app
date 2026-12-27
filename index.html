@@ -1288,7 +1288,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
 
   async function loadWhaleActivity() {
     try {
-      const resp = await fetch(`${API_BASE}/api/signals/whale-activity?limit=50`);
+      const resp = await fetch(`${API_BASE}/api/signals/whale-activity?limit=50${_whaleFilterActive && _whaleFilterActive !== "all" ? "&source=" + _whaleFilterActive : ""}`);
       const data = await resp.json();
       _whaleSignalsCache = data.signals || [];
       renderWhaleFeed();
@@ -1301,7 +1301,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     _whaleFilterActive = filter;
     document.querySelectorAll('#whaleFilterToggle button').forEach(b => b.classList.remove('selected'));
     btnEl.classList.add('selected');
-    renderWhaleFeed();
+    renderWhaleFeed(); loadWhaleActivity();
   }
 
   function whDir(s) { return s.source === "whale_wallet" ? "neutral" : s.direction; }
