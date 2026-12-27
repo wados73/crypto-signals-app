@@ -1046,7 +1046,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
         g.n++; if (t < g.t0) g.t0 = t; if (t >= g.t1) { g.t1 = t; g.e = e; }
       });
       _arbitrageCache = Object.values(grp)
-        .filter(g => g.e.transfer_ready !== false && g.e.verdict !== 'fake' && now - g.t1 < 3600000)
+        .filter(g => g.e.transfer_ready !== false && g.e.verdict === 'real' && now - g.t1 < 3600000)
         .map(g => Object.assign({}, g.e, {stuck: g.n >= 3 && g.t1 - g.t0 >= 3600000}))
         .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
       const _bs = {};
@@ -1057,7 +1057,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
       const last = Object.values(grp).filter(g => g.e.verdict === 'real' && g.e.transfer_ready === true && !shown.has(g.e.symbol + '|' + g.e.exchange_low + '|' + g.e.exchange_high)).sort((a, b) => b.t1 - a.t1).slice(0, 6);
       const lastHtml = last.length ? '<div class="sec-title" style="margin-top:16px;">Последние проверенные</div>' + last.map(g => `<div class="feed-item"><div class="top-row"><span class="symbol">${g.e.symbol.replace('USDT','')} · ${g.e.exchange_low} → ${g.e.exchange_high}</span><span style="color:var(--green);font-weight:800;">+${g.e.diff_pct}%</span></div><div class="detail">${timeAgo(g.e.created_at)}</div></div>`).join("") : '';
       if (_arbitrageCache.length === 0) {
-        el.innerHTML = '<div class="empty-state">Проверенных спредов сейчас нет</div>' + lastHtml;
+        el.innerHTML = '<div class="empty-state">Проверенных по стакану спредов сейчас нет</div>' + lastHtml + arbOther(grp, now);
         return;
       }
       const ab = (lab, ex, pr) => `<div style="flex:1;min-width:0;background:var(--bg);border-radius:12px;padding:8px 10px;"><div style="font-size:11px;font-weight:700;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lab} · ${ex}</div><div style="font-size:14px;font-weight:800;">$${formatPrice(pr)}</div></div>`;
@@ -1066,7 +1066,8 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
           <img class="mi" src="${coinIconUrl(e.symbol)}" onerror="iconFallback(this, '${e.symbol.replace('USDT','')}')">
           <div class="mt">${e.symbol.replace('USDT','')} ${arbDot(e)}</div>
           <div class="mp up">+${e.diff_pct}%${e.pairs > 1 ? ' <span style="font-size:11px;opacity:.7;">×' + e.pairs + '</span>' : ''}</div>
-        </div>`).join("") + '</div>' + lastHtml;
+          <div class="mpx">по стакану ${arbReal(e)}</div>
+        </div>`).join("") + '</div>' + lastHtml + arbOther(grp, now);
       _arbitrageCache.forEach((e, idx) => loadSectorBadgeById(e.symbol, `sector-arb-${idx}`));
     } catch (err) {
       document.getElementById("arbitrageList").innerHTML = '<div class="empty-state">Не удалось загрузить</div>';
@@ -1087,6 +1088,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
       <div class="levels-box">
         <div class="row"><span class="label">Монета</span><span>${e.symbol}</span></div>
         <div class="row"><span class="label">Разница</span><span style="color:#9b59b6;font-weight:700;">${e.diff_pct}%</span></div>
+        <div class="row"><span class="label">По стакану</span><span>${arbReal(e)}</span></div>
         <div style="padding:12px 0; border-top:1px solid rgba(255,255,255,0.08);">
           <div class="label" style="margin-bottom:6px;">Дешевле на</div>
           <div style="display:flex;align-items:center;gap:8px;">
@@ -3340,6 +3342,18 @@ function whDet(s){return (s.detail||"").replace(/\b0x[0-9a-fA-F]{40}\b/,function
 function whRows(s){var d=s.detail||"",h="",m=d.match(/цена \$([\d.,]+)/),w=d.match(/\b0x[0-9a-fA-F]{40}\b/);
 if(m)h+='<div class="row"><span class="label">Цена сделки</span><span>$'+m[1].replace(/\.00$/,"")+'</span></div>';
 if(w)h+='<div class="row"><span class="label">Кошелёк</span><span><a href="#" style="color:var(--accent)" onclick="event.preventDefault();tg.openLink(\'https://hypurrscan.io/address/'+w[0]+'\');">'+w[0].slice(0,6)+"…"+w[0].slice(-4)+'</a></span></div>';
+return h;}
+</script>
+<script>
+function arbReal(e){if(e.verdict==null)return "не проверено";var r=e.real_diff_pct;return r==null?"—":((r>0?"+":"")+r+"%");}
+function arbOther(grp,now){
+var all=Object.values(grp).filter(function(g){return now-g.t1<3600000&&!(g.e.verdict==='real'&&g.e.transfer_ready!==false);});
+var un=all.filter(function(g){return g.e.verdict==null&&g.e.diff_pct>=0.5;});
+var fk=all.filter(function(g){return g.e.verdict==='fake';});
+function rows(a){return a.sort(function(x,y){return y.t1-x.t1;}).slice(0,15).map(function(g){var e=g.e;return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 0;border-top:1px solid var(--border);"><span>'+dEsc(e.symbol.replace('USDT',''))+' · '+dEsc(e.exchange_low)+' → '+dEsc(e.exchange_high)+'</span><span style="color:var(--text-dim);white-space:nowrap;">тикер +'+(Math.round(e.diff_pct*100)/100)+'% · '+arbReal(e)+'</span></div>';}).join('');}
+var h='';
+if(un.length)h+='<div class="sec-title" style="margin-top:16px;">Не проверено по стакану: '+un.length+'</div>'+rows(un);
+if(fk.length)h+='<div class="sec-title" style="margin-top:16px;">Отсеяно по стакану: '+fk.length+'</div>'+rows(fk);
 return h;}
 </script>
 </body>
