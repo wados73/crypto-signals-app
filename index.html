@@ -761,18 +761,15 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
   const USERNAME = (initData && initData.user) ? (initData.user.username || "") : "wad_test";
 
   function iconFallback(imgEl, ticker, big) {
-    const div = document.createElement("div");
-    div.className = "coin-icon-fallback" + (big ? " big" : "");
-    div.textContent = (ticker || "?").charAt(0).toUpperCase();
-    imgEl.replaceWith(div);
+    const t = String(ticker || "USDT").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 4) || "?";
+    let h = 0;
+    for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360;
+    const fs = t.length <= 1 ? 54 : t.length === 2 ? 44 : t.length === 3 ? 34 : 27;
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(' + h + ',70%,58%)"/><stop offset="1" stop-color="hsl(' + ((h + 40) % 360) + ',70%,36%)"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="url(#g)"/><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="' + fs + '" fill="#fff">' + t + '</text></svg>';
+    imgEl.onerror = null;
+    imgEl.src = "data:image/svg+xml," + encodeURIComponent(svg);
   }
 
-  function iconFallback(imgEl, ticker, big) {
-    const div = document.createElement("div");
-    div.className = "coin-icon-fallback" + (big ? " big" : "");
-    div.textContent = (ticker || "?").charAt(0).toUpperCase();
-    imgEl.replaceWith(div);
-  }
 
   let ICONS = {};
   try { ICONS = JSON.parse(localStorage.getItem("icons") || "{}"); } catch (e) {}
@@ -789,7 +786,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     openCoinDetail(m[1].toUpperCase() + "USDT");
   }, true);
   function coinIconUrl(symbol) {
-    const ticker = symbol.replace("USDT", "").toLowerCase();
+    const ticker = (symbol.replace("USDT", "") || "USDT").toLowerCase();
     const u = ICONS[ticker.toUpperCase()];
     return u ? u + "#sym=" + ticker : `https://assets.coincap.io/assets/icons/${ticker}@2x.png`;
   }
