@@ -1329,7 +1329,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
       const d = whDir(s);
       return `<div class="card mini whx" onclick="openEventDetail(${idx})">
         <div class="wh-logo"><img class="mi" src="${coinIconUrl(s.symbol)}" onerror="iconFallback(this, '${t}')">${whExLogo(ex)}</div>
-        <div class="mt">${t}</div>
+        <div class="mt">${t}${s.n > 1 ? " ×" + s.n : ""}</div>
         <div class="mp ${d}">${whArrow(s)} ${whAmount(s)}</div>${whPx(s)}
       </div>`;
     }).join("") + "</div>";
