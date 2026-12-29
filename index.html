@@ -3128,10 +3128,17 @@ for(var k in I){var b=document.querySelector(".quick-nav-row .quick-nav-btn."+k+
 function deco(){var bs=document.querySelectorAll(".cd-grid .quick-nav-btn");for(var i=0;i<bs.length;i++){var b=bs[i],k=L[b.textContent.trim()],e=b.querySelector(".icon-badge");if(!k||!e||e.classList.contains("i3d"))continue;e.className="icon-badge i3d c-"+k;e.innerHTML='<svg viewBox="0 0 48 48" width="42" height="42">'+I[k]+'</svg>';}}
 var t=0;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=0;deco();},50);}).observe(document.body,{childList:true,subtree:true});deco();})();</script>
 <script>
+function anOutlook(v){
+  var o=v&&v.outlook; if(!o)return "";
+  var h='<div class="an2-row"><span>Вероятнее всего</span><b>'+dEsc(o.head)+'</b></div>';
+  (o.lines||[]).forEach(function(l){h+='<div class="an2-row"><span>'+dEsc(l[0])+'</span><b>'+dEsc(l[1])+'</b></div>';});
+  if(o.ready)h+='<div class="an2-row"><span>Признаки скорого рывка</span><b>'+dEsc(o.ready)+'</b></div>';
+  return h;
+}
 function anRender(d){
   var v=d.verdict,h="",cs=d.cards||[];
   if(!cs.length)return '<div class="empty-state">'+dEsc(d.note||"Нет данных")+'</div>';
-  if(v){h+='<div class="an2 main"><div class="an2-t">Вывод</div><div class="an2-big">'+dEsc(v.title)+'</div>'+(v.rows||[]).map(function(r){return '<div class="an2-row"><span>'+dEsc(r[0])+'</span><b>'+dEsc(r[1])+'</b></div>';}).join("")+(v.text?'<p>'+dEsc(v.text)+'</p>':'')+(v.hist?'<div class="an2-why">'+dEsc(v.hist)+'</div>':'')+'</div><div class="an2-sec">Факты</div>';}
+  if(v){h+='<div class="an2 main"><div class="an2-t">Вывод</div><div class="an2-big">'+dEsc(v.title)+'</div>'+anOutlook(v)+(v.rows||[]).map(function(r){return '<div class="an2-row"><span>'+dEsc(r[0])+'</span><b>'+dEsc(r[1])+'</b></div>';}).join("")+(v.text?'<p>'+dEsc(v.text)+'</p>':'')+(v.hist?'<div class="an2-why">'+dEsc(v.hist)+'</div>':'')+'</div><div class="an2-sec">Факты</div>';}
   return h+cs.map(function(c){return '<div class="an2"><div class="an2-hd"><div class="an2-ic"><i class="ti '+(AN_IC[c.icon]||'ti-info-circle')+'"></i></div><div class="an2-n">'+dEsc(c.title)+'</div></div><div class="an2-f">'+dEsc(c.text)+'</div>'+(c.why?'<div class="an2-why">'+dEsc(c.why)+'</div>':'')+'</div>';}).join("");
 }
 </script>
