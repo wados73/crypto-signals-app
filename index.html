@@ -2145,7 +2145,14 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     el.innerHTML = "";
     try {
       const d = await (await fetch(`${DOSSIER_API}/api/coin/${symbol}/site`)).json();
-      if (currentDetailSymbol !== symbol || !d.summary) return;
+      if (currentDetailSymbol !== symbol) return;
+      if (!d.summary) {
+        try {
+          const pr = await (await fetch(`${DOSSIER_API}/api/coin/${symbol}/profile`)).json();
+          if (currentDetailSymbol === symbol && pr.nosrc) el.innerHTML = '<div class="pf-box"><b class="h">Источники информации</b>Источников информации нет: у проекта не найден сайт и нет публичных каналов, которые мы читаем.</div>';
+        } catch (e2) {}
+        return;
+      }
       const bad = ["hack", "pause", "delisting"];
       let h = '<div class="pf-box"><b class="h">С сайта проекта' + (d.chg_ts && Date.now() / 1000 - d.chg_ts < 3 * 86400 ? ' <span class="pf-chip mid">новое</span>' : "") + "</b>" + dEsc(d.summary);
       if (d.flags.length) h += "<br>" + d.flags.map((f) => `<span class="pf-chip ${bad.includes(f) ? "high" : "mid"}">${dEsc(SITE_FL[f] || f)}</span>`).join(" ");
