@@ -1722,6 +1722,20 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     setTimeout(chk, 3000);
     setInterval(chk, 120000);
   })();
+  async function loadPriceCheck(symbol) {
+    try {
+      const d = await (await fetch(`${DOSSIER_API}/api/pricecheck/${symbol}`)).json();
+      if (currentDetailSymbol !== symbol) return;
+      const anchor = document.getElementById("siteSection");
+      if (!anchor) return;
+      let el = document.getElementById("pcSection");
+      if (!el) { el = document.createElement("div"); el.id = "pcSection"; anchor.parentNode.insertBefore(el, anchor); }
+      const names = Object.keys(d.prices || {});
+      if (names.length < 2) { el.innerHTML = ""; return; }
+      const warn = d.diff_pct !== null && d.diff_pct > 1.5;
+      el.innerHTML = '<div style="padding:6px 14px;font-size:12px;color:' + (warn ? "#e0a030" : "var(--text-dim)") + ';">Цена на биржах: ' + names.map((n) => dEsc(n) + " " + Number(d.prices[n]).toString()).join(" · ") + ". Расхождение " + d.diff_pct + "%" + (warn ? " — выше обычного" : "") + ".</div>";
+    } catch (e) {}
+  }
   async function openAccuracy() {
     closeScreen("settingsScreen");
     document.getElementById("accScreen").classList.add("open");
@@ -2512,6 +2526,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     loadAnalysis(symbol);
     loadCoinWhales(symbol);
     loadSite(symbol);
+    loadPriceCheck(symbol);
     loadProfile(symbol);
     loadDossier(symbol);
     loadVol(symbol);
