@@ -1700,6 +1700,28 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     }
   }
 
+  (function () {
+    function bar() {
+      let b = document.getElementById("staleBar");
+      if (!b) {
+        b = document.createElement("div");
+        b.id = "staleBar";
+        b.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99999;background:#b26a00;color:#fff;font-size:12px;text-align:center;padding:3px 8px;display:none;pointer-events:none;";
+        document.body.appendChild(b);
+      }
+      return b;
+    }
+    async function chk() {
+      try {
+        const d = await (await fetch(DOSSIER_API + "/api/health")).json();
+        const b = bar();
+        if (d.stale && d.stale.length) { b.textContent = "Данные устарели — " + d.stale.join("; "); b.style.display = "block"; }
+        else b.style.display = "none";
+      } catch (e) {}
+    }
+    setTimeout(chk, 3000);
+    setInterval(chk, 120000);
+  })();
   async function openAccuracy() {
     closeScreen("settingsScreen");
     document.getElementById("accScreen").classList.add("open");
