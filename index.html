@@ -1489,7 +1489,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
         <div class="row"><span class="label">Время</span><span>${new Date(s.created_at).toLocaleString('ru-RU')}</span></div>
       </div>
       <div class="news-item" style="cursor:default;">
-        <div class="title" style="font-weight: 600;">${linkifyText(s.detail)}</div>
+        <div class="title" style="font-weight: 600;">${linkifyText(s.detail)}${nlTag(s)}</div>
       </div>`;
   }
 
@@ -1736,6 +1736,29 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
       el.innerHTML = '<div style="padding:6px 14px;font-size:12px;color:' + (warn ? "#e0a030" : "var(--text-dim)") + ';">Цена на биржах: ' + names.map((n) => dEsc(n) + " " + Number(d.prices[n]).toString()).join(" · ") + ". Расхождение " + d.diff_pct + "%" + (warn ? " — выше обычного" : "") + ".</div>";
     } catch (e) {}
   }
+  function nlTag(s) {
+    if (!s || s.source !== "news") return "";
+    return ' <a class="nl-link" data-q="' + String(s.detail || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;") + '" target="_blank" rel="noopener" style="display:none;font-size:12px;">↗ оригинал</a>';
+  }
+  (function () {
+    let busy = false;
+    async function fill() {
+      if (busy) return;
+      busy = true;
+      try {
+        const els = document.querySelectorAll("a.nl-link[data-q]:not([data-done])");
+        for (const a of els) {
+          a.setAttribute("data-done", "1");
+          try {
+            const d = await (await fetch(DOSSIER_API + "/api/newslink?q=" + encodeURIComponent(a.getAttribute("data-q")))).json();
+            if (d.link) { a.href = d.link; a.style.display = "inline"; }
+          } catch (e) {}
+        }
+      } finally { busy = false; }
+    }
+    let t = null;
+    new MutationObserver(function () { clearTimeout(t); t = setTimeout(fill, 400); }).observe(document.body, { childList: true, subtree: true });
+  })();
   async function openAccuracy() {
     closeScreen("settingsScreen");
     document.getElementById("accScreen").classList.add("open");
@@ -2577,7 +2600,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
       ? data.recent_signals.map(s => `
         <div class="signal-item">
           <div class="src">${s.source} · ${dirIcon(s)}</div>
-          <div class="detail">${s.detail || ''}</div>
+          <div class="detail">${s.detail || ''}${nlTag(s)}</div>
           <div class="time">${new Date(s.created_at).toLocaleString('ru-RU')}</div>
         </div>`).join("")
       : '<div class="empty-state">Сигналов пока не было</div>';
