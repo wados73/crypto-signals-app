@@ -644,10 +644,21 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     <div id="topMoversList"><div class="empty-state ld">Загрузка...</div></div>
   </div>
 
+  <div id="accScreen" class="screen">
+    <div class="header">
+      <button class="back-btn" onclick="closeScreen('accScreen')"><i class="ti ti-arrow-left"></i></button>
+      <div class="detail-title">Точность источников</div>
+    </div>
+    <div id="accBody" style="padding:8px 0 40px;"></div>
+  </div>
   <div id="settingsScreen" class="screen">
     <div class="header">
       <button class="back-btn" onclick="closeScreen('settingsScreen')"><i class="ti ti-arrow-left"></i></button>
       <div class="detail-title">Настройки</div>
+    </div>
+    <div class="setting-row" onclick="openAccuracy()" style="cursor:pointer">
+      <div class="label">Точность источников сигналов</div>
+      <div style="color:var(--text-dim);font-size:13px;">Что подтверждено статистикой, а что нет ›</div>
     </div>
     <div class="setting-row">
       <div class="label">Тема оформления</div>
@@ -1689,6 +1700,30 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     }
   }
 
+  async function openAccuracy() {
+    closeScreen("settingsScreen");
+    document.getElementById("accScreen").classList.add("open");
+    const box = document.getElementById("accBody");
+    box.innerHTML = '<div style="padding:12px;color:var(--text-dim);">Загрузка…</div>';
+    try {
+      const d = await (await fetch(DOSSIER_API + "/api/accuracy")).json();
+      const rows = d.rows.filter((r) => r.m === "H24" && !INFO_SRC.has(r.src));
+      const rank = { "ПОДТВЕРЖДЁН": 0, "слабый": 1, "нет": 2 };
+      rows.sort((a, b) => (rank[a.v] - rank[b.v]) || (b.edge - a.edge));
+      const vt = { "ПОДТВЕРЖДЁН": "подтверждён", "слабый": "слабый признак", "нет": "не доказан" };
+      const vc = { "ПОДТВЕРЖДЁН": "var(--green)", "слабый": "var(--text)", "нет": "var(--text-dim)" };
+      let h = '<div style="padding:4px 14px 10px;color:var(--text-dim);font-size:12px;line-height:1.4;">Сигнал считается верным, если через 24 часа цена пошла в его сторону. Рядом доля при случайном входе в те же монеты. «Подтверждён» только если перевес есть в обеих половинах периода (с 31.10.2026). Обновлено: ' + dEsc((d.updated || "").slice(0, 16)) + " UTC.</div>";
+      rows.forEach((r) => {
+        const nm = (typeof ENG_SRC !== "undefined" && ENG_SRC[r.src]) || r.src;
+        h += '<div style="padding:10px 14px;border-top:1px solid var(--border,rgba(128,128,128,.2));">'
+          + '<div style="display:flex;justify-content:space-between;gap:8px;"><b>' + dEsc(nm) + " · " + (r.dir === "up" ? "рост" : "падение") + '</b><span style="color:' + vc[r.v] + ';font-weight:600;">' + vt[r.v] + "</span></div>"
+          + '<div style="color:var(--text-dim);font-size:13px;margin-top:3px;">верно ' + r.win.toFixed(0) + "% · случайно " + r.ctrl.toFixed(0) + "% · проверено сигналов: " + r.n + "</div></div>";
+      });
+      box.innerHTML = h;
+    } catch (e) {
+      box.innerHTML = '<div style="padding:12px;color:var(--text-dim);">Не удалось загрузить.</div>';
+    }
+  }
   function openSettings() { document.getElementById("settingsScreen").classList.add("open"); renderWatchlist(); }
 
   function closeScreen(id) {
