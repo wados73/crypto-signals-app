@@ -2037,12 +2037,41 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     }
   }
 
+  var _bd = null, _bdT = 0, _bdBusy = false;
+  (function () { var st = document.createElement("style"); st.textContent = ".card.mini{position:relative}.bdg{position:absolute;top:3px;right:4px;font-size:11px;line-height:1;white-space:nowrap}"; document.head.appendChild(st); })();
+  async function fillBadges() {
+    if (_bdBusy) return;
+    var els = document.querySelectorAll(".bdg:not([data-f])");
+    if (!els.length) return;
+    _bdBusy = true;
+    try {
+      if (!_bd || Date.now() - _bdT > 120000) {
+        _bd = await (await fetch(DOSSIER_API + "/api/badges")).json();
+        _bdT = Date.now();
+      }
+      els.forEach(function (el) {
+        var k = el.getAttribute("data-b"), h = "";
+        if (_bd.p && _bd.p[k] != null) h += "\u{1F680}+" + Math.round(_bd.p[k]) + "%";
+        if (_bd.w && _bd.w[k]) h += "\u{1F433}";
+        if (_bd.s && _bd.s[k]) h += "\u{1F4E1}" + _bd.s[k];
+        el.setAttribute("data-f", "1");
+        el.innerHTML = h;
+      });
+    } catch (e) {}
+    _bdBusy = false;
+  }
+  (function () {
+    var tm = null;
+    function go() { var mo = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(fillBadges, 300); }); mo.observe(document.body, { childList: true, subtree: true }); }
+    if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
+  })();
+
   function miniCard(sym, dir, txt, gold) {
     const t = sym.replace('USDT','');
     return `<div class="card mini ${gold ? 'gold' : ''}" onclick="openCoinDetail('${sym}')">
       <img class="mi" src="${coinIconUrl(sym)}" onerror="iconFallback(this, '${t}')">
       <div class="mt">${t}</div>
-      <div class="mp ${dir}">${txt}</div></div>`;
+      <div class="mp ${dir}">${txt}</div><div class="bdg" data-b="${sym}"></div></div>`;
   }
 
   const g4 = h => '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">' + h + '</div>';
