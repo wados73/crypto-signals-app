@@ -2045,7 +2045,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     if (!els.length) return;
     _bdBusy = true;
     try {
-      if (!_bd || Date.now() - _bdT > 120000) {
+      if (!_bd || Date.now() - _bdT > 50000) {
         _bd = await (await fetch(DOSSIER_API + "/api/badges")).json();
         _bdT = Date.now();
       }
@@ -2064,6 +2064,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     var tm = null;
     function go() { var mo = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(fillBadges, 300); }); mo.observe(document.body, { childList: true, subtree: true }); }
     if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
+    setInterval(function () { if (document.hidden) return; document.querySelectorAll(".bdg[data-f]").forEach(function (e) { e.removeAttribute("data-f"); }); fillBadges(); }, 60000);
   })();
 
   function miniCard(sym, dir, txt, gold) {
