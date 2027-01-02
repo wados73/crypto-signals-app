@@ -2080,13 +2080,22 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     r: '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#05402f" stroke-opacity=".45" stroke-width="8"><polygon points="0,-26 -13,24 13,24"/><line x1="0" y1="2" x2="0" y2="16"/></g><g stroke="#e0262b" stroke-width="4.6"><polygon points="0,-26 -13,24 13,24"/><line x1="0" y1="2" x2="0" y2="16"/></g></g>',
     s: '<g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polygon points="-22,22 22,-22 22,22"/><line x1="-1" y1="22" x2="22" y2="-1"/></g>'
   };
+  var _ART = {"w": "<linearGradient id=\"i3d_w1\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#a9d2ff\"/></linearGradient><linearGradient id=\"i3d_w2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#dff0ff\"/><stop offset=\"1\" stop-color=\"#7fb6ff\"/></linearGradient><path d=\"M3 26C3 16 12 10 23 10c8 0 14 4 17 11l5-6 1 10-6 1C38 33 31 38 22 38 11 38 3 33 3 26Z\" fill=\"url(#i3d_w1)\"/><path d=\"M7 29c7 4 22 5 32-2-2 7-9 11-18 11-8 0-13-4-14-9Z\" fill=\"url(#i3d_w2)\"/><circle cx=\"12\" cy=\"23\" r=\"2\" fill=\"#10307a\"/><circle cx=\"12.7\" cy=\"22.3\" r=\".7\" fill=\"#fff\"/><path d=\"M21 10c0-4-3-6-5-8M21 10c0-4 3-6 5-8\" stroke=\"#bfe3ff\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M2 42q4-3 8 0t8 0 8 0 8 0 8 0\" stroke=\"#fff\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" opacity=\".9\"/>", "r": "<linearGradient id=\"i3d_r1\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#ffd7b5\"/></linearGradient><linearGradient id=\"i3d_r2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff35e\"/><stop offset=\"1\" stop-color=\"#ff7a1a\"/></linearGradient><path d=\"M18 31 24 46 30 31Z\" fill=\"url(#i3d_r2)\"/><path d=\"M21 31 24 40 27 31Z\" fill=\"#fff6b0\"/><path d=\"M16 25 6 36l11-3ZM32 25l10 11-11-3Z\" fill=\"#ff3d57\"/><path d=\"M24 2c8 6 11 17 8 29H16C13 19 16 8 24 2Z\" fill=\"url(#i3d_r1)\"/><path d=\"M24 2c3 2 5 5 7 9H17c2-4 4-7 7-9Z\" fill=\"#ff3d57\"/><circle cx=\"24\" cy=\"19\" r=\"5\" fill=\"#2b6cff\"/><circle cx=\"24\" cy=\"19\" r=\"5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\"/><circle cx=\"22.4\" cy=\"17.4\" r=\"1.4\" fill=\"#fff\" opacity=\".85\"/><path d=\"M5 14l2 0M6 13v2\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M40 8.8 Q40 12 43.2 12 Q40 12 40 15.2 Q40 12 36.8 12 Q40 12 40 8.8Z\" fill=\"#fff\"/>", "s": "<defs><linearGradient id=\"an1\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#b8c8ff\"/></linearGradient></defs><ellipse cx=\"22\" cy=\"24\" rx=\"15\" ry=\"7\" transform=\"rotate(-28 22 24)\" fill=\"url(#an1)\"/><line x1=\"23\" y1=\"28\" x2=\"23\" y2=\"40\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"16\" y1=\"40\" x2=\"30\" y2=\"40\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"14\" r=\"2.6\" fill=\"#ffffff\"/><path d=\"M30 6 Q40 8 42 18\" stroke=\"#ffffff\" fill=\"none\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>"};
+  var _URI = {};
+  (function () {
+    var colors = { w: ["#dfe3ee", "#848ca1", "#474e61"], r: ["#8ef0cc", "#1fbf8f", "#0b6e52"], s: ["#8da1f4", "#2f54eb", "#1d3492"] };
+    ["w", "r", "s"].forEach(function (t) {
+      var c = colors[t], gl = c[1], hl = t === "r" ? "#d9ffef" : "#ffffff";
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.4 -1.4 2.8 2.8"><defs><radialGradient id="sphG" cx="0.32" cy="0.22" r="0.85"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="0.45" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[2] + '"/></radialGradient></defs>' +
+        '<circle r="1.35" fill="' + gl + '" opacity=".10"/><circle r="1.18" fill="' + gl + '" opacity=".18"/><circle r="1" fill="url(#sphG)"/>' +
+        '<ellipse cx="-0.3" cy="-0.52" rx="0.42" ry="0.22" fill="' + hl + '" opacity=".3" transform="rotate(-28 -0.3 -0.52)"/>' +
+        '<g transform="translate(-0.62,-0.62) scale(0.0258)">' + _ART[t] + '</g></svg>';
+      _URI[t] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    });
+  })();
   function bdSvg(t, on, sz, cls) {
-    var gid = { w: "bgW", r: "bgR", s: "bgS" }[t], gl = { w: "#848ca1", r: "#1fbf8f", s: "#2f54eb" }[t], hl = t === "r" ? "#d9ffef" : "#ffffff";
-    var z = sz || 24, ab = sz ? "position:absolute;left:50%;top:50%;margin:-" + (z / 2) + "px 0 0 -" + (z / 2) + "px;" : "";
-    return '<svg class="' + (cls || "") + '" viewBox="-1.4 -1.4 2.8 2.8" width="' + z + '" height="' + z + '" style="display:block;' + ab + 'opacity:' + (on ? 1 : 0.22) + '">' +
-      '<circle r="1.35" fill="' + gl + '" opacity=".10"/><circle r="1.18" fill="' + gl + '" opacity=".18"/><circle r="1" fill="url(#' + gid + ')"/>' +
-      '<ellipse cx="-0.3" cy="-0.52" rx="0.42" ry="0.22" fill="' + hl + '" opacity=".3" transform="rotate(-28 -0.3 -0.52)"/>' +
-      '<g transform="scale(0.021)">' + _G[t] + '</g></svg>';
+    var z = sz || 24;
+    return '<img class="' + (cls || "") + '" src="' + _URI[t] + '" width="' + z + '" height="' + z + '" style="display:block;opacity:' + (on ? 1 : 0.22) + '">';
   }
   (function () {
     var st = document.createElement("style");
