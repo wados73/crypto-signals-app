@@ -2063,6 +2063,23 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
 
   var _bd = null, _bdT = 0, _bdBusy = false;
   (function () { var st = document.createElement("style"); st.textContent = ".card.mini{position:relative}.bdg{position:absolute;top:3px;right:4px;font-size:11px;line-height:1;white-space:nowrap}"; document.head.appendChild(st); })();
+  var _IC = {
+    w: '<circle r="24"/><line x1="-16" y1="9" x2="4" y2="9"/><circle cx="10" cy="-8" r="3" fill="currentColor" stroke="none"/>',
+    r: '<polygon points="0,-26 -13,24 13,24"/><line x1="0" y1="2" x2="0" y2="16"/>',
+    s: '<polygon points="-22,22 22,-22 22,22"/><line x1="-1" y1="22" x2="22" y2="-1"/>'
+  };
+  function bdSvg(t, on, col) {
+    return '<svg viewBox="-28 -28 56 56" width="18" height="18" style="display:block;color:' + col + ';opacity:' + (on ? 1 : 0.18) + '" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">' + _IC[t] + '</svg>';
+  }
+  (function () {
+    var st = document.createElement("style");
+    st.textContent = ".card.mini.mc3{align-items:flex-start!important;text-align:left!important;padding-right:32px!important}" +
+      ".card.mini.mc3 .mi,.card.mini.mc3 .coin-icon-fallback{margin-left:0!important;margin-right:auto!important}" +
+      ".card.mini.mc3>*:not(.bdg):not(.mi):not(.coin-icon-fallback){align-self:flex-start!important;text-align:left!important}" +
+      ".card.mini.mc3 .bdg{top:10px!important;bottom:10px!important;right:8px!important;display:flex;flex-direction:column;justify-content:space-between;align-items:center}";
+    document.head.appendChild(st);
+  })();
+
   async function fillBadges() {
     if (_bdBusy) return;
     var els = document.querySelectorAll(".bdg:not([data-f])");
@@ -2075,9 +2092,10 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
       }
       els.forEach(function (el) {
         var k = el.getAttribute("data-b"), h = "";
-        if (_bd.p && _bd.p[k] != null) h += "\u{1F680}+" + Math.round(_bd.p[k]) + "%";
-        if (_bd.w && _bd.w[k]) h += "<span style=\"padding:4px\" onclick=\"event.stopPropagation();openCoinWhales('" + k + "')\">\u{1F433}</span>";
-        if (_bd.s && _bd.s[k]) h += "\u{1F4E1}" + _bd.s[k];
+        var onW = !!(_bd.w && _bd.w[k]), onR = !!(_bd.p && _bd.p[k] != null), onS = !!(_bd.s && _bd.s[k]);
+        h += (onW ? '<span style="padding:2px" onclick="event.stopPropagation();openCoinWhales(\'' + k + '\')">' : '<span>') + bdSvg("w", onW, "#6c8bff") + '</span>';
+        h += '<span>' + bdSvg("r", onR, "#ff9b6b") + '</span>';
+        h += '<span>' + bdSvg("s", onS, "#4fe3b0") + '</span>';
         el.setAttribute("data-f", "1");
         el.innerHTML = h;
       });
@@ -2124,7 +2142,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
 
   function miniCard(sym, dir, txt, gold) {
     const t = sym.replace('USDT','');
-    return `<div class="card mini ${gold ? 'gold' : ''}" onclick="openCoinDetail('${sym}')">
+    return `<div class="card mini mc3 ${gold ? 'gold' : ''}" onclick="openCoinDetail('${sym}')">
       <img class="mi" src="${coinIconUrl(sym)}" onerror="iconFallback(this, '${t}')">
       <div class="mt">${t}</div>
       <div class="mp ${dir}">${txt}</div><div class="bdg" data-b="${sym}"></div></div>`;
