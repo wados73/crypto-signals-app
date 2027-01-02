@@ -1276,7 +1276,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     const container = document.getElementById("allSignalsList");
     container.innerHTML = '<div class="empty-state ld">Загрузка...</div>';
     try {
-      const resp = await fetch(`${API_BASE}/api/coins/active-signals?limit=50&telegram_id=${TELEGRAM_ID}`);
+      const resp = await fetch(`${API_BASE}/api/coins/active-signals?limit=${_lm("act",50)}&telegram_id=${TELEGRAM_ID}`);
       const data = await resp.json();
       const coins = data.coins || [];
       if (coins.length === 0) {
@@ -1351,7 +1351,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
   function whMore(n) {
     if (_whaleCoin) return "";
     var st = "text-align:center;padding:14px;font-size:26px;opacity:.7;cursor:pointer;";
-    if (_whaleLimit <= 50 && n >= 50) return '<div onclick="whToggle()" style="' + st + '"><i class="ti ti-chevron-down"></i></div>';
+    if (_whaleLimit <= 50 && n >= 1) return '<div onclick="whToggle()" style="' + st + '"><i class="ti ti-chevron-down"></i></div>';
     if (_whaleLimit > 50) return '<div onclick="whToggle()" style="' + st + '"><i class="ti ti-chevron-up"></i></div>';
     return "";
   }
@@ -1455,8 +1455,8 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
   async function loadVolumeMcapActivity() {
     try {
       const [a, b] = await Promise.all([
-        fetch(`${API_BASE}/api/signals/volume-mcap-activity?limit=50`).then(r => r.json()),
-        fetch(`${API_BASE}/api/signals/volume-spike-activity?limit=150`).then(r => r.json()).catch(() => ({}))
+        fetch(`${API_BASE}/api/signals/volume-mcap-activity?limit=${_lm("vm",50)}`).then(r => r.json()),
+        fetch(`${API_BASE}/api/signals/volume-spike-activity?limit=${_lm("sp",150)}`).then(r => r.json()).catch(() => ({}))
       ]);
       _volumeMcapCache = a.signals || [];
       _volumeSpikeCache = b.signals || [];
@@ -1534,7 +1534,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
 
   async function loadCatalystMonitor() {
     try {
-      const resp = await fetch(`${API_BASE}/api/signals/catalyst-monitor?limit=50&status=${_catalystFilterActive}`);
+      const resp = await fetch(`${API_BASE}/api/signals/catalyst-monitor?limit=${_lm("cat",50)}&status=${_catalystFilterActive}`);
       const data = await resp.json();
       _catalystCache = data.triggers || [];
       renderCatalystStats(data);
@@ -1605,7 +1605,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
   }
   async function loadNewListingsBin() {
     try {
-      const resp = await fetch(`${API_BASE}/api/coins/new-listings?limit=30`);
+      const resp = await fetch(`${API_BASE}/api/coins/new-listings?limit=${_lm("nl",30)}`);
       const data = await resp.json();
       const el = document.getElementById("newListingsList");
       if (!data.coins || data.coins.length === 0) {
@@ -2037,7 +2037,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
 
   async function loadActiveSignals() {
     try {
-      const resp = await fetch(`${API_BASE}/api/coins/active-signals?limit=12&telegram_id=${TELEGRAM_ID}`);
+      const resp = await fetch(`${API_BASE}/api/coins/active-signals?limit=${_lm("home",12)}&telegram_id=${TELEGRAM_ID}`);
       const data = await resp.json();
       renderCoins(data.coins);
     } catch (e) {
@@ -2089,6 +2089,37 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     function go() { var mo = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(fillBadges, 300); }); mo.observe(document.body, { childList: true, subtree: true }); }
     if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
     setInterval(function () { if (document.hidden) return; document.querySelectorAll(".bdg[data-f]").forEach(function (e) { e.removeAttribute("data-f"); }); fillBadges(); }, 60000);
+  })();
+
+  window._LIM = window._LIM || {};
+  function _lm(k, b) { return (window._LIM && window._LIM[k]) || b; }
+  var _MORE = [["coinsGrid", "home", 12, "loadActiveSignals"], ["catalystList", "cat", 50, "loadCatalystMonitor"], ["newListingsList", "nl", 30, "loadNewListingsBin"], ["volumeMcapList", "vm", 50, "loadVolumeMcapActivity"], ["volumeSpikeList", "sp", 150, "loadVolumeMcapActivity"], ["allSignalsList", "act", 50, "openAllSignals"]];
+  function moreSync() {
+    _MORE.forEach(function (c) {
+      var el = document.getElementById(c[0]);
+      if (!el) return;
+      var id = "more-" + c[0], old = document.getElementById(id);
+      var has = el.children.length > 0 && !el.querySelector(".empty-state");
+      if (!has) { if (old) old.remove(); return; }
+      if (old) return;
+      var d = document.createElement("div");
+      d.id = id;
+      d.setAttribute("style", "text-align:center;padding:14px;font-size:26px;opacity:.7;cursor:pointer;");
+      var big = (window._LIM[c[1]] || c[2]) > c[2];
+      d.innerHTML = '<i class="ti ti-chevron-' + (big ? "up" : "down") + '"></i>';
+      d.onclick = function () {
+        var b = (window._LIM[c[1]] || c[2]) > c[2];
+        window._LIM[c[1]] = b ? c[2] : 300;
+        d.remove();
+        if (window[c[3]]) window[c[3]]();
+      };
+      el.insertAdjacentElement("afterend", d);
+    });
+  }
+  (function () {
+    var tm2 = null;
+    function go2() { var mo2 = new MutationObserver(function () { clearTimeout(tm2); tm2 = setTimeout(moreSync, 400); }); mo2.observe(document.body, { childList: true, subtree: true }); setTimeout(moreSync, 1500); }
+    if (document.body) go2(); else document.addEventListener("DOMContentLoaded", go2);
   })();
 
   function miniCard(sym, dir, txt, gold) {
