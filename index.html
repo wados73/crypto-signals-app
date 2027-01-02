@@ -2137,6 +2137,30 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
       return q(d.getDate()) + "." + q(d.getMonth() + 1) + " " + q(d.getHours()) + ":" + q(d.getMinutes());
     } catch (e) { return ""; }
   }
+  function bdHtml(k) {
+    if (!_bd) return "";
+    var onW = !!(_bd.w && _bd.w[k]), onR = !!(_bd.p && _bd.p[k] != null), onS = !!(_bd.s && _bd.s[k]), h = "";
+    h += (onW ? '<span style="padding:2px" onclick="event.stopPropagation();openCoinWhales(\'' + k + '\')">' : '<span>') + bdSvg("w", onW) + '</span>';
+    h += '<span>' + bdSvg("r", onR) + '</span>';
+    h += '<span>' + bdSvg("s", onS) + '</span>';
+    return h;
+  }
+  function detSync() {
+    try {
+      var anchor = document.getElementById("detailSectorBadge");
+      var k = (typeof currentDetailSymbol !== "undefined") ? currentDetailSymbol : "";
+      if (!anchor || !k || !_bd) return;
+      var box = document.getElementById("detailBdg");
+      if (!box) {
+        box = document.createElement("span");
+        box.id = "detailBdg";
+        box.style.cssText = "display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle";
+        anchor.insertAdjacentElement("afterend", box);
+      }
+      var key = k + "|" + _bdT;
+      if (box.getAttribute("data-s") !== key) { box.setAttribute("data-s", key); box.innerHTML = bdHtml(k); }
+    } catch (e) {}
+  }
   async function fillBadges() {
     if (_bdBusy) return;
     var els = document.querySelectorAll(".bdg:not([data-f])");
@@ -2148,11 +2172,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
         _bdT = Date.now();
       }
       els.forEach(function (el) {
-        var k = el.getAttribute("data-b"), h = "";
-        var onW = !!(_bd.w && _bd.w[k]), onR = !!(_bd.p && _bd.p[k] != null), onS = !!(_bd.s && _bd.s[k]);
-        h += (onW ? '<span style="padding:2px" onclick="event.stopPropagation();openCoinWhales(\'' + k + '\')">' : '<span>') + bdSvg("w", onW, "#6c8bff") + '</span>';
-        h += '<span>' + bdSvg("r", onR, "#ff9b6b") + '</span>';
-        h += '<span>' + bdSvg("s", onS, "#4fe3b0") + '</span>';
+        var k = el.getAttribute("data-b"), h = bdHtml(k);
         el.setAttribute("data-f", "1");
         el.innerHTML = h;
       });
@@ -2161,7 +2181,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
   }
   (function () {
     var tm = null;
-    function go() { var mo = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(fillBadges, 300); }); mo.observe(document.body, { childList: true, subtree: true }); }
+    function go() { var mo = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(function () { fillBadges(); detSync(); }, 40); }); mo.observe(document.body, { childList: true, subtree: true }); }
     if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
     setInterval(function () { if (document.hidden) return; document.querySelectorAll(".bdg[data-f]").forEach(function (e) { e.removeAttribute("data-f"); }); fillBadges(); }, 60000);
   })();
@@ -2202,7 +2222,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     return `<div class="card mini mc3 ${gold ? 'gold' : ''}" onclick="openCoinDetail('${sym}')">
       <img class="mi" src="${coinIconUrl(sym)}" onerror="iconFallback(this, '${t}')">
       <div class="mt">${t}</div>
-      <div class="mp ${dir}">${txt}</div><div class="bdg" data-b="${sym}"></div></div>`;
+      <div class="mp ${dir}">${txt}</div><div class="bdg" data-b="${sym}"${_bd ? ' data-f="1"' : ''}>${bdHtml(sym)}</div></div>`;
   }
 
   const g4 = h => '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">' + h + '</div>';
