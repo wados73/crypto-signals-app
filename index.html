@@ -2180,6 +2180,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     });
   }
   function menuSync() {
+    return;
     [["openWhaleActivity", "w"], ["openVolumeMcapActivity", "r"]].forEach(function (m) {
       document.querySelectorAll(".quick-nav-btn").forEach(function (b) {
         if ((b.getAttribute("onclick") || "").indexOf(m[0]) < 0) return;
