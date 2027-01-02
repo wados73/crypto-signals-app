@@ -2080,9 +2080,10 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     r: '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#05402f" stroke-opacity=".45" stroke-width="8"><polygon points="0,-26 -13,24 13,24"/><line x1="0" y1="2" x2="0" y2="16"/></g><g stroke="#e0262b" stroke-width="4.6"><polygon points="0,-26 -13,24 13,24"/><line x1="0" y1="2" x2="0" y2="16"/></g></g>',
     s: '<g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polygon points="-22,22 22,-22 22,22"/><line x1="-1" y1="22" x2="22" y2="-1"/></g>'
   };
-  function bdSvg(t, on) {
+  function bdSvg(t, on, sz, cls) {
     var gid = { w: "bgW", r: "bgR", s: "bgS" }[t], gl = { w: "#848ca1", r: "#1fbf8f", s: "#2f54eb" }[t], hl = t === "r" ? "#d9ffef" : "#ffffff";
-    return '<svg viewBox="-1.4 -1.4 2.8 2.8" width="24" height="24" style="display:block;opacity:' + (on ? 1 : 0.22) + '">' +
+    var z = sz || 24, ab = sz ? "position:absolute;left:50%;top:50%;margin:-" + (z / 2) + "px 0 0 -" + (z / 2) + "px;" : "";
+    return '<svg class="' + (cls || "") + '" viewBox="-1.4 -1.4 2.8 2.8" width="' + z + '" height="' + z + '" style="display:block;' + ab + 'opacity:' + (on ? 1 : 0.22) + '">' +
       '<circle r="1.35" fill="' + gl + '" opacity=".10"/><circle r="1.18" fill="' + gl + '" opacity=".18"/><circle r="1" fill="url(#' + gid + ')"/>' +
       '<ellipse cx="-0.3" cy="-0.52" rx="0.42" ry="0.22" fill="' + hl + '" opacity=".3" transform="rotate(-28 -0.3 -0.52)"/>' +
       '<g transform="scale(0.021)">' + _G[t] + '</g></svg>';
@@ -2161,6 +2162,40 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
       if (box.getAttribute("data-s") !== key) { box.setAttribute("data-s", key); box.innerHTML = bdHtml(k); }
     } catch (e) {}
   }
+  function decorate() {
+    document.querySelectorAll(".card.mini:not(.mc3)").forEach(function (c) {
+      if (c.getAttribute("data-dc")) return;
+      var mt = c.querySelector(".mt");
+      if (!mt) return;
+      var t = (mt.textContent || "").trim().split(/[\s\u00d7]/)[0].toUpperCase();
+      if (!t || !/^[A-Z0-9]+$/.test(t)) return;
+      c.setAttribute("data-dc", "1");
+      c.classList.add("mc3");
+      var k = /USDT$/.test(t) && t.length > 4 ? t : t + "USDT";
+      var d = document.createElement("div");
+      d.className = "bdg";
+      d.setAttribute("data-b", k);
+      if (_bd) { d.setAttribute("data-f", "1"); d.innerHTML = bdHtml(k); }
+      c.appendChild(d);
+    });
+  }
+  function menuSync() {
+    [["openWhaleActivity", "w"], ["openVolumeMcapActivity", "r"]].forEach(function (m) {
+      document.querySelectorAll(".quick-nav-btn").forEach(function (b) {
+        if ((b.getAttribute("onclick") || "").indexOf(m[0]) < 0) return;
+        var bd = b.querySelector(".icon-badge");
+        if (!bd || bd.querySelector(".sph3")) return;
+        bd.classList.add("nogloss");
+        bd.style.cssText += ";background:none!important;box-shadow:none!important;overflow:visible;position:relative";
+        bd.innerHTML = bdSvg(m[1], true, 90, "sph3");
+      });
+    });
+  }
+  (function () {
+    var st = document.createElement("style");
+    st.textContent = ".icon-badge.nogloss::after{display:none!important}.card.mini.mc3 .wh-logo{margin-left:0!important;margin-right:auto!important}";
+    document.head.appendChild(st);
+  })();
   async function fillBadges() {
     if (_bdBusy) return;
     var els = document.querySelectorAll(".bdg:not([data-f])");
@@ -2181,7 +2216,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
   }
   (function () {
     var tm = null;
-    function go() { var mo = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(function () { fillBadges(); detSync(); }, 40); }); mo.observe(document.body, { childList: true, subtree: true }); }
+    function go() { var mo = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(function () { decorate(); menuSync(); fillBadges(); detSync(); }, 40); }); mo.observe(document.body, { childList: true, subtree: true }); }
     if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
     setInterval(function () { if (document.hidden) return; document.querySelectorAll(".bdg[data-f]").forEach(function (e) { e.removeAttribute("data-f"); }); fillBadges(); }, 60000);
   })();
