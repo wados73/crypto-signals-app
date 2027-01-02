@@ -2102,6 +2102,33 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
   st.textContent = ".quick-nav-row .quick-nav-btn.whale .icon-badge.i3d,.cd-grid .quick-nav-btn .icon-badge.i3d.c-whale{background:radial-gradient(circle at 32% 22%,#dfe3ee 0%,#848ca1 42%,#474e61 100%)!important;box-shadow:0 0 24px rgba(132,140,161,.55),0 4px 10px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.22),inset 0 -6px 10px rgba(0,0,0,.25)!important}";
   document.head.appendChild(st);
 })();
+  (function () {
+    var RE = /openCatalystMonitor|openDossierList|openOutlookFeed|openEngine/;
+    var KEEP = /openWhale|openVolume|openNewList|openArbit|openTopMovers/;
+    function hideSecs() {
+      document.querySelectorAll(".quick-nav-btn").forEach(function (b) {
+        if (b.getAttribute("data-hid")) return;
+        var oc = b.getAttribute("onclick") || "";
+        if (!oc) return;
+        if (RE.test(oc) || (/banks|банк/i.test(b.textContent || "") && !KEEP.test(oc))) {
+          b.style.display = "none";
+          b.setAttribute("data-hid", "1");
+          var p = b.parentElement;
+          if (p && p.classList.contains("quick-nav-row")) {
+            var vis = [].some.call(p.children, function (c) { return c.style.display !== "none"; });
+            if (!vis) p.style.display = "none";
+          }
+        }
+      });
+    }
+    var tm3 = null;
+    function go3() {
+      new MutationObserver(function () { clearTimeout(tm3); tm3 = setTimeout(hideSecs, 200); }).observe(document.body, { childList: true, subtree: true });
+      hideSecs();
+    }
+    if (document.body) go3(); else document.addEventListener("DOMContentLoaded", go3);
+  })();
+
   async function fillBadges() {
     if (_bdBusy) return;
     var els = document.querySelectorAll(".bdg:not([data-f])");
