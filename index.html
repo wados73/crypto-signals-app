@@ -1075,7 +1075,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
           <img class="mi" src="${coinIconUrl(e.symbol)}" onerror="iconFallback(this, '${e.symbol.replace('USDT','')}')">
           <div class="mt">${e.symbol.replace('USDT','')} ${arbDot(e)}</div>
           <div class="mp up">+${e.diff_pct}%${e.pairs > 1 ? ' <span style="font-size:11px;opacity:.7;">×' + e.pairs + '</span>' : ''}</div>
-          <div class="mpx">по стакану ${arbReal(e)}</div>
+          <div class="mpx">по стакану ${arbReal(e)}</div><div class="mpx" style="font-size:11px;opacity:.75;">${fmtDT(e.created_at)}</div>
         </div>`).join("") + '</div>' + lastHtml + arbOther(grp, now);
       _arbitrageCache.forEach((e, idx) => loadSectorBadgeById(e.symbol, `sector-arb-${idx}`));
     } catch (err) {
@@ -1343,7 +1343,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
       return `<div class="card mini whx" onclick="openEventDetail(${idx})">
         <div class="wh-logo"><img class="mi" src="${coinIconUrl(s.symbol)}" onerror="iconFallback(this, '${t}')">${whExLogo(ex)}</div>
         <div class="mt">${t}${s.n > 1 ? " ×" + s.n : ""}</div>
-        <div class="mp ${d}">${whArrow(s)} ${whAmount(s)}</div>${whPx(s)}
+        <div class="mp ${d}">${whArrow(s)} ${whAmount(s)}</div>${whPx(s)}<div class="mpx" style="font-size:11px;opacity:.75;">${fmtDT(s.created_at)}</div>
       </div>`;
     }).join("") + "</div>" + whMore(filtered.length);
   }
@@ -1484,7 +1484,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
         <img class="mi" src="${coinIconUrl(sym)}" onerror="iconFallback(this, '${t}')">
         <div class="mt">${t}</div>
         <div class="mp ${dirCls(s)}">${dirIcon(s)} ${vmRatio(s)}</div>
-        <div class="mp neutral" style="font-size:11px;opacity:.7;">${ago(s.created_at)}${x.n > 1 ? " · ×" + x.n : ""}</div>
+        <div class="mp neutral" style="font-size:11px;opacity:.7;">${fmtDT(s.created_at)}${x.n > 1 ? " · ×" + x.n : ""}</div>
       </div>`;
     }).join("") + "</div>";
   }
@@ -2129,6 +2129,14 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
     if (document.body) go3(); else document.addEventListener("DOMContentLoaded", go3);
   })();
 
+  function fmtDT(iso) {
+    try {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return "";
+      var q = function (n) { return (n < 10 ? "0" : "") + n; };
+      return q(d.getDate()) + "." + q(d.getMonth() + 1) + " " + q(d.getHours()) + ":" + q(d.getMinutes());
+    } catch (e) { return ""; }
+  }
   async function fillBadges() {
     if (_bdBusy) return;
     var els = document.querySelectorAll(".bdg:not([data-f])");
