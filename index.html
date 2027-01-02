@@ -544,7 +544,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
   <div id="whaleScreen" class="screen">
     <div class="header">
       <button class="back-btn" onclick="closeScreen('whaleScreen')"><i class="ti ti-arrow-left"></i></button>
-      <div class="detail-title"><i class="ti ti-fish" style="margin-right:6px;"></i>Активность китов</div>
+      <div class="detail-title"><i class="ti ti-fish" style="margin-right:6px;"></i><span id="whaleTtl">Активность китов</span></div>
     </div>
     <div class="timeframe-toggle" id="whaleFilterToggle">
       <button data-filter="all" class="selected" onclick="setWhaleFilter('all', this)">Все</button>
@@ -1290,16 +1290,18 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
   }
 
   function openWhaleActivity() {
+    _whaleCoin = null; _whaleLimit = 50; whSetMode();
     document.getElementById("whaleScreen").classList.add("open");
     loadWhaleActivity();
   }
 
   let _whaleSignalsCache = [];
   let _whaleFilterActive = "all";
+  let _whaleCoin = null, _whaleLimit = 50;
 
   async function loadWhaleActivity() {
     try {
-      const resp = await fetch(`${API_BASE}/api/signals/whale-activity?limit=50${_whaleFilterActive && _whaleFilterActive !== "all" ? "&source=" + _whaleFilterActive : ""}`);
+      const resp = await fetch(_whaleCoin ? `${DOSSIER_API}/api/whale/${_whaleCoin}?limit=${_whaleLimit}` : `${API_BASE}/api/signals/whale-activity?limit=${_whaleLimit}${_whaleFilterActive && _whaleFilterActive !== "all" ? "&source=" + _whaleFilterActive : ""}`);
       const data = await resp.json();
       _whaleSignalsCache = data.signals || [];
       renderWhaleFeed();
@@ -1343,7 +1345,29 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
         <div class="mt">${t}${s.n > 1 ? " ×" + s.n : ""}</div>
         <div class="mp ${d}">${whArrow(s)} ${whAmount(s)}</div>${whPx(s)}
       </div>`;
-    }).join("") + "</div>";
+    }).join("") + "</div>" + whMore(filtered.length);
+  }
+
+  function whMore(n) {
+    if (_whaleCoin) return "";
+    var st = "text-align:center;padding:14px;font-size:26px;opacity:.7;cursor:pointer;";
+    if (_whaleLimit <= 50 && n >= 50) return '<div onclick="whToggle()" style="' + st + '"><i class="ti ti-chevron-down"></i></div>';
+    if (_whaleLimit > 50) return '<div onclick="whToggle()" style="' + st + '"><i class="ti ti-chevron-up"></i></div>';
+    return "";
+  }
+  function whToggle() { _whaleLimit = _whaleLimit > 50 ? 50 : 500; loadWhaleActivity(); }
+  function whSetMode() {
+    var t = document.getElementById("whaleFilterToggle"), h = document.getElementById("whaleTtl");
+    if (t) t.style.display = _whaleCoin ? "none" : "";
+    if (h) h.textContent = _whaleCoin ? _whaleCoin.replace("USDT", "") + ": киты за 24 ч" : "Активность китов";
+  }
+  function openCoinWhales(sym) {
+    _whaleCoin = sym; _whaleLimit = 500; _whaleFilterActive = "all";
+    document.querySelectorAll("#whaleFilterToggle button").forEach(function (b) { b.classList.toggle("selected", b.getAttribute("data-filter") === "all"); });
+    whSetMode();
+    document.getElementById("whaleList").innerHTML = '<div class="empty-state ld">Загрузка...</div>';
+    document.getElementById("whaleScreen").classList.add("open");
+    loadWhaleActivity();
   }
 
   function openEngine() {
@@ -2052,7 +2076,7 @@ body[class*="th-"] .option-btn.selected,body[class*="th-"] .timeframe-toggle but
       els.forEach(function (el) {
         var k = el.getAttribute("data-b"), h = "";
         if (_bd.p && _bd.p[k] != null) h += "\u{1F680}+" + Math.round(_bd.p[k]) + "%";
-        if (_bd.w && _bd.w[k]) h += "\u{1F433}";
+        if (_bd.w && _bd.w[k]) h += "<span style=\"padding:4px\" onclick=\"event.stopPropagation();openCoinWhales('" + k + "')\">\u{1F433}</span>";
         if (_bd.s && _bd.s[k]) h += "\u{1F4E1}" + _bd.s[k];
         el.setAttribute("data-f", "1");
         el.innerHTML = h;
